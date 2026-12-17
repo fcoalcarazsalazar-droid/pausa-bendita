@@ -17,7 +17,8 @@
   .cats{ display:flex; gap:8px; margin:14px 0 6px; position:sticky; top:0; z-index:5; background:var(--crema); padding:8px 0; }
   .cats button{ flex:1; padding:13px 6px; border-radius:12px; border:1px solid var(--acento); background:#fff; font-weight:800; cursor:pointer; font-size:.95rem; color:var(--cafe); }
   .cats button.sel{ background:var(--cafe); color:#fff; }
-  .seccion{ display:block; }
+  .seccion{ display:none; }
+  .seccion.activa{ display:block; }
   .sec-tit{ color:var(--cafe); font-size:1.28rem; margin:22px 0 10px; scroll-margin-top:78px; }
   .sec-tit:first-of-type{ margin-top:8px; }
   .item{ background:#fff; border:1px solid #e5d9c8; border-radius:16px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(75,46,43,.07); }
@@ -44,7 +45,7 @@
   .recoge p{ font-size:.9rem; color:#6b5a52; margin-top:8px; }
   .barra{ position:fixed; left:50%; transform:translateX(-50%); bottom:12px; width:min(520px,calc(100% - 24px)); background:var(--cafe); color:#fff; border-radius:999px; padding:10px 10px 10px 18px; display:none; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 8px 24px rgba(43,35,32,.35); z-index:9; }
   .barra.ver{ display:flex; }
-  .barra .b-tot{ font-weight:800; font-size:1.02rem; white-space:nowrap; }
+  .barra .b-tot{ font-weight:700; font-size:.93rem; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .barra button{ background:var(--verde); color:#fff; border:none; font-weight:800; padding:11px 18px; border-radius:999px; cursor:pointer; font-size:.95rem; white-space:nowrap; }
   #carrito-box h2{ color:var(--cafe); font-size:1.1rem; margin-bottom:8px; }
   .linea{ border-bottom:1px dashed #e5d9c8; padding:8px 0; }
@@ -86,12 +87,9 @@
   <button data-cat="pan">🥐 Para acompañar</button>
 </div>
 
-<h2 class="sec-tit" id="tit-menu">☕ Bebidas calientes</h2>
-<div class="seccion" id="sec-menu"></div>
-<h2 class="sec-tit" id="tit-frias">🧊 Bebidas frías</h2>
-<div class="seccion" id="sec-frias"></div>
-<h2 class="sec-tit" id="tit-pan">🥐 Para acompañar</h2>
-<div class="seccion" id="sec-pan"></div>
+<div class="seccion activa" id="sec-menu"><h2 class="sec-tit" id="tit-menu">☕ Bebidas calientes</h2></div>
+<div class="seccion" id="sec-frias"><h2 class="sec-tit" id="tit-frias">🧊 Bebidas frías</h2></div>
+<div class="seccion" id="sec-pan"><h2 class="sec-tit" id="tit-pan">🥐 Para acompañar</h2></div>
 
 <div id="carrito-box">
   <h2>🛒 Tu pedido</h2>
@@ -129,7 +127,7 @@ Manda tu comprobante por el mismo WhatsApp y tu pedido queda apartado.</div>
 </div>
 
 <footer>Café de Oaxaca, tueste fresco · Pausa Bendita</footer>
-<div class="barra" id="barra"><span class="b-tot" id="barra-txt"></span><button id="barra-btn">Ver mi pedido ↓</button></div>
+<div class="barra" id="barra"><span class="b-tot" id="barra-txt"></span><button id="barra-btn">Hacer mi pedido →</button></div>
 <div class="toast" id="toast">Agregado al carrito ✓</div>
 
 <script>
@@ -215,6 +213,7 @@ function render(){
   document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => agregar(b.dataset.add)));
   document.querySelectorAll(".cats button").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".cats button").forEach(x => x.classList.toggle("sel", x === b));
+    document.querySelectorAll(".seccion").forEach(s => s.classList.toggle("activa", s.id === "sec-" + b.dataset.cat));
     document.getElementById("tit-" + b.dataset.cat).scrollIntoView({ behavior:"smooth" });
   }));
 }
@@ -261,7 +260,7 @@ function pintarCarrito(){
   document.getElementById("enviar").disabled = tot === 0;
   const n = carrito.reduce((s, l) => s + l.qty, 0);
   document.getElementById("barra").classList.toggle("ver", tot > 0);
-  document.getElementById("barra-txt").textContent = n + (n === 1 ? " producto · " : " productos · ") + "$" + tot;
+  document.getElementById("barra-txt").textContent = carrito.map(l => l.qty + "× " + l.nombre.replace(" caliente", "").replace(" frío grande", "")).join(", ") + " · $" + tot;
 }
 
 let metodoPago = "transferencia";
