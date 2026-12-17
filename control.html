@@ -39,6 +39,14 @@
   .msg{ border-radius:10px; padding:10px 14px; font-size:.92rem; margin:12px 0; display:none; }
   .msg.error{ display:block; background:#fdecea; border:1px solid #e6b0aa; color:#922b21; }
   .msg.ok{ display:block; background:#eafaf1; border:1px solid #a9dfbf; color:#1e6b3a; }
+  .tienda-btns{ display:flex; gap:8px; margin-top:10px; }
+  .tienda-btns button{ flex:1; padding:12px 6px; border-radius:10px; border:2px solid #d8c9b4; background:#fff; font-weight:800; font-size:.9rem; cursor:pointer; color:#4b2e2b; }
+  .tienda-btns button.activo-auto{ border-color:var(--acento); background:#fdf3e3; }
+  .tienda-btns button.activo-abierta{ border-color:var(--verde); background:#eafaf1; }
+  .tienda-btns button.activo-cerrada{ border-color:var(--rojo); background:#fdecea; }
+  .tienda-btns button:disabled{ opacity:.5; cursor:wait; }
+  #tienda-estado{ font-weight:700; margin-top:2px; }
+  .nota{ font-size:.82rem; color:#8a7a70; margin-top:8px; }
   footer{ text-align:center; color:#8a7a70; font-size:.82rem; margin:18px 0 8px; }
 </style>
 </head>
@@ -57,6 +65,16 @@
 </div>
 
 <div id="panel" style="display:none">
+  <div class="card">
+    <h2 style="margin:0 0 4px">🏪 Estado de la tienda</h2>
+    <div id="tienda-estado">Cargando…</div>
+    <div class="tienda-btns">
+      <button type="button" data-modo="auto">🕐 Automático</button>
+      <button type="button" data-modo="abierta">🟢 Abrir ahora</button>
+      <button type="button" data-modo="cerrada">🔴 Cerrar ahora</button>
+    </div>
+    <p class="nota">Horario normal: lun a vie 8:00–19:00 · domingo 15:00–20:00 · sábado cerrado. «Abrir ahora» y «Cerrar ahora» aplican solo por hoy; mañana vuelve solo a Automático.</p>
+  </div>
   <div id="grupos"></div>
   <button class="btn chico" id="salir">Cambiar clave guardada</button>
 </div>
@@ -158,10 +176,74 @@ async function cargarEstado(){
     if (!r.ok) throw new Error("estado");
     const data = await r.json();
     aplicarEstado(Array.isArray(data.agotados) ? data.agotados : []);
+    pintarTienda(data.tienda || null);
   } catch (e) {
     mostrarMsg("No se pudo cargar el estado actual. Revisa tu conexión e intenta de nuevo.", "error");
   }
 }
+
+/* ---------- Estado de la tienda (horario + control manual) ---------- */
+function partesMX(){
+  const p = {};
+  for (const part of new Intl.DateTimeFormat("en-US", { timeZone:"America/Mexico_City", weekday:"short", hour:"2-digit", minute:"2-digit", hour12:false }).formatToParts(new Date()))
+    p[part.type] = part.value;
+  return p;
+}
+function hoyStr(){
+  return new Intl.DateTimeFormat("en-CA", { timeZone:"America/Mexico_City", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+}
+function horarioAbierto(){
+  const p = partesMX();
+  const mins = (parseInt(p.hour,10) % 24) * 60 + parseInt(p.minute,10);
+  if (p.weekday === "Sat") return false;
+  if (p.weekday === "Sun") return mins >= 900 && mins < 1200;   // 15:00–20:00
+  return mins >= 480 && mins < 1140;                            // lun–vie 8:00–19:00
+}
+function tiendaEfectiva(tienda){
+  if (tienda && tienda.fecha === hoyStr()){
+    if (tienda.modo === "abierta") return { abierto:true,  texto:"🟢 ABIERTA (abierta a mano, solo por hoy)" };
+    if (tienda.modo === "cerrada") return { abierto:false, texto:"🔴 CERRADA (cerrada a mano, solo por hoy)" };
+  }
+  return horarioAbierto()
+    ? { abierto:true,  texto:"🟢 ABIERTA (horario normal)" }
+    : { abierto:false, texto:"🔴 CERRADA (fuera de horario)" };
+}
+function pintarTienda(tienda){
+  const ef = tiendaEfectiva(tienda);
+  document.getElementById("tienda-estado").textContent = "Ahora: " + ef.texto;
+  const modoActivo = (tienda && tienda.fecha === hoyStr()) ? tienda.modo : "auto";
+  document.querySelectorAll(".tienda-btns button").forEach(b => {
+    b.className = (b.dataset.modo === modoActivo) ? ("activo-" + modoActivo) : "";
+  });
+}
+async function setTienda(modo, btn){
+  btn.disabled = true;
+  try {
+    const r = await fetch(API + "/tienda", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-clave": clave() },
+      body: JSON.stringify({ modo, fecha: hoyStr() })
+    });
+    if (r.status === 401){
+      localStorage.removeItem("pb_clave");
+      document.getElementById("panel").style.display = "none";
+      document.getElementById("clave-box").style.display = "block";
+      mostrarMsg("La clave guardada ya no es válida. Escríbela de nuevo.", "error");
+      return;
+    }
+    if (!r.ok) throw new Error("tienda");
+    const data = await r.json();
+    pintarTienda(data.tienda || null);
+    mostrarMsg("Listo: estado de la tienda guardado ✓", "ok");
+    setTimeout(() => mostrarMsg("", ""), 2500);
+  } catch (e) {
+    mostrarMsg("No se pudo guardar el estado de la tienda. Revisa tu conexión.", "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+document.querySelectorAll(".tienda-btns button").forEach(b =>
+  b.addEventListener("click", () => setTienda(b.dataset.modo, b)));
 
 async function cambiar(id, disponible){
   const sw = document.getElementById("sw-" + id);
