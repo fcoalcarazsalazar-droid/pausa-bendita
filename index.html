@@ -20,10 +20,14 @@
   .qty{ display:flex; align-items:center; gap:8px; }
   .qty button{ width:34px; height:34px; border-radius:50%; border:1px solid var(--acento); background:#fff; color:var(--acento); font-size:1.2rem; font-weight:700; cursor:pointer; }
   .qty span{ min-width:20px; text-align:center; font-weight:700; }
-  .tamanos{ display:none; gap:8px; margin-top:10px; }
-  .tamanos.activo{ display:flex; }
-  .tamanos button{ flex:1; padding:9px; border-radius:10px; border:1px solid var(--acento); background:#fff; font-weight:600; cursor:pointer; font-size:.9rem; }
-  .tamanos button.sel{ background:#f3e3cd; }
+  .extras{ display:none; margin-top:10px; }
+  .extras.activo{ display:block; }
+  .extras .grupo{ margin-bottom:8px; }
+  .extras .grupo:last-child{ margin-bottom:0; }
+  .extras .etq{ font-size:.82rem; font-weight:700; color:#6b5a52; margin-bottom:5px; }
+  .ops{ display:flex; gap:6px; flex-wrap:wrap; }
+  .ops button{ flex:1; min-width:30%; padding:8px 6px; border-radius:10px; border:1px solid var(--acento); background:#fff; font-weight:600; cursor:pointer; font-size:.88rem; }
+  .ops button.sel{ background:#f3e3cd; }
   label{ display:block; font-weight:600; margin:14px 0 6px; }
   input, textarea, select{ width:100%; padding:11px; border:1px solid #d8c9b4; border-radius:10px; font-size:1rem; background:#fff; }
   .total{ display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:var(--cafe); margin:18px 0 6px; }
@@ -90,33 +94,44 @@ Manda tu comprobante por el mismo WhatsApp y tu pedido queda apartado.</div>
 
 <script>
 const WHATSAPP = "523346431768"; // WhatsApp de Eli — recibe los pedidos de la cafetería
+const LECHE = ["Entera", "Deslactosada", "De avena", "De almendra", "Sin leche"];
 const MENU = [
   { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu", tamanos:true },
-  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true },
-  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu", tamanos:true },
-  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu", tamanos:true },
-  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu", tamanos:true },
-  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu", tamanos:true },
-  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu", tamanos:true },
+  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true, leche:true },
+  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu", tamanos:true, leche:true },
+  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu", tamanos:true, leche:true },
+  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true },
+  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true },
+  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu", tamanos:true, leche:true },
   { id:"rocas", nombre:"Americano en las rocas", precio:60, seccion:"frias" },
-  { id:"chocolatefrio", nombre:"Chocolate frío grande", precio:55, seccion:"frias" },
-  { id:"capuchinofrio", nombre:"Capuchino frío grande", precio:65, seccion:"frias" },
-  { id:"mazapanitofrio", nombre:"Mazapanito frío grande", precio:65, seccion:"frias" },
-  { id:"lattefrio", nombre:"Café Latte frío grande", precio:68, seccion:"frias" },
-  { id:"tarofrio", nombre:"Taro Latte frío grande", precio:68, seccion:"frias" },
-  { id:"matchafrio", nombre:"Matcha frío grande", precio:68, seccion:"frias" },
-  { id:"dona", nombre:"Dona grande (maple, chocolate o vainilla)", precio:28, seccion:"pan" },
+  { id:"chocolatefrio", nombre:"Chocolate frío grande", precio:55, seccion:"frias", leche:true },
+  { id:"capuchinofrio", nombre:"Capuchino frío grande", precio:65, seccion:"frias", leche:true },
+  { id:"mazapanitofrio", nombre:"Mazapanito frío grande", precio:65, seccion:"frias", leche:true },
+  { id:"lattefrio", nombre:"Café Latte frío grande", precio:68, seccion:"frias", leche:true },
+  { id:"tarofrio", nombre:"Taro Latte frío grande", precio:68, seccion:"frias", leche:true },
+  { id:"matchafrio", nombre:"Matcha frío grande", precio:68, seccion:"frias", leche:true },
+  { id:"dona", nombre:"Dona grande", precio:28, seccion:"pan", variantes:{ etq:"Sabor de la dona", ops:["Maple", "Chocolate", "Vainilla"] } },
   { id:"minidonas", nombre:"Pack mini donas canela y azúcar", precio:20, seccion:"pan" },
-  { id:"muffin", nombre:"Muffin (chocolate con chispas o vainilla con blueberries)", precio:39, seccion:"pan" },
+  { id:"muffin", nombre:"Muffin", precio:39, seccion:"pan", variantes:{ etq:"Tipo de muffin", ops:["Chocolate con chispas", "Vainilla con blueberries"] } },
 ];
 const RECARGO_GRANDE = 10;
-const cantidades = {}, tamanoSel = {};
+const cantidades = {}, tamanoSel = {}, lecheSel = {}, varianteSel = {};
 function precioUnit(it){ return it.precio + (it.tamanos && tamanoSel[it.id] === "grande" ? RECARGO_GRANDE : 0); }
 function render(){
   for (const sec of ["menu","frias","pan"]) document.getElementById(sec).innerHTML = "";
   for (const it of MENU){
     cantidades[it.id] = cantidades[it.id] || 0;
     tamanoSel[it.id] = tamanoSel[it.id] || "mediano";
+    lecheSel[it.id] = lecheSel[it.id] || "Entera";
+    if (it.variantes) varianteSel[it.id] = varianteSel[it.id] || it.variantes.ops[0];
+    let extras = "";
+    if (it.tamanos) extras += `<div class="grupo"><div class="etq">Tamaño</div><div class="ops">
+      <button data-tam="${it.id}" data-v="mediano" class="sel">Mediano 12oz</button>
+      <button data-tam="${it.id}" data-v="grande">Grande 16oz +$${RECARGO_GRANDE}</button></div></div>`;
+    if (it.leche) extras += `<div class="grupo"><div class="etq">Tipo de leche</div><div class="ops">
+      ${LECHE.map((l,i) => `<button data-leche="${it.id}" data-v="${l}" class="${i===0 ? "sel" : ""}">${l}</button>`).join("")}</div></div>`;
+    if (it.variantes) extras += `<div class="grupo"><div class="etq">${it.variantes.etq}</div><div class="ops">
+      ${it.variantes.ops.map((o,i) => `<button data-var="${it.id}" data-v="${o}" class="${i===0 ? "sel" : ""}">${o}</button>`).join("")}</div></div>`;
     const div = document.createElement("div");
     div.className = "item";
     div.innerHTML = `<div class="fila"><div class="nombre">${it.nombre}</div>
@@ -124,10 +139,7 @@ function render(){
         <span class="precio" id="p-${it.id}">$${it.precio}</span>
         <div class="qty"><button data-id="${it.id}" data-d="-1">−</button><span id="q-${it.id}">0</span><button data-id="${it.id}" data-d="1">+</button></div>
       </div></div>
-      ${it.tamanos ? `<div class="tamanos" id="t-${it.id}">
-        <button data-tam="${it.id}" data-v="mediano" class="sel">Mediano 12oz</button>
-        <button data-tam="${it.id}" data-v="grande">Grande 16oz +$${RECARGO_GRANDE}</button>
-      </div>` : ""}`;
+      ${extras ? `<div class="extras" id="t-${it.id}">${extras}</div>` : ""}`;
     document.getElementById(it.seccion).appendChild(div);
   }
   document.querySelectorAll(".qty button").forEach(b => b.addEventListener("click", () => {
@@ -145,6 +157,16 @@ function render(){
     const it = MENU.find(m => m.id === id);
     document.getElementById("p-"+id).textContent = "$" + precioUnit(it);
     actualizar();
+  }));
+  document.querySelectorAll("[data-leche]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.leche;
+    lecheSel[id] = b.dataset.v;
+    document.querySelectorAll(`[data-leche="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
+  }));
+  document.querySelectorAll("[data-var]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.var;
+    varianteSel[id] = b.dataset.v;
+    document.querySelectorAll(`[data-var="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
   }));
 }
 function total(){ return MENU.reduce((s,it) => s + (cantidades[it.id]||0)*precioUnit(it), 0); }
@@ -173,8 +195,11 @@ document.getElementById("enviar").addEventListener("click", () => {
   for (const it of MENU){
     const q = cantidades[it.id]||0;
     if (q>0){
-      const tam = it.tamanos ? (tamanoSel[it.id] === "grande" ? " (Grande 16oz)" : " (Mediano 12oz)") : "";
-      msg += `\n• ${q} × ${it.nombre}${tam} — $${q*precioUnit(it)}`;
+      const det = [];
+      if (it.tamanos) det.push(tamanoSel[it.id] === "grande" ? "Grande 16oz" : "Mediano 12oz");
+      if (it.leche) det.push("leche " + lecheSel[it.id].toLowerCase());
+      if (it.variantes) det.push(varianteSel[it.id]);
+      msg += `\n• ${q} × ${it.nombre}${det.length ? " (" + det.join(", ") + ")" : ""} — $${q*precioUnit(it)}`;
     }
   }
   msg += `\n\nEndulzante: ${azucar}`;
