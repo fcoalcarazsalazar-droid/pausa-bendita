@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pausa Bendita — Control de disponibilidad</title>
+<style>
+  :root{ --cafe:#4b2e2b; --crema:#f7f0e6; --acento:#b5772f; --rojo:#b03a2e; --verde:#2e7d32; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--crema); color:#2b2320; padding:16px; max-width:520px; margin:0 auto; }
+  header{ text-align:center; padding:18px 0 8px; }
+  header h1{ color:var(--cafe); font-size:1.5rem; }
+  header p{ color:#6b5a52; margin-top:4px; font-size:.92rem; }
+  h2{ color:var(--cafe); font-size:1.1rem; margin:22px 0 8px; }
+  .card{ background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:14px; margin-bottom:10px; }
+  .prod{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:12px 14px; margin-bottom:8px; }
+  .prod .nombre{ font-weight:700; }
+  .prod .estado-txt{ font-size:.85rem; font-weight:700; margin-top:2px; }
+  .prod .estado-txt.ok{ color:var(--verde); }
+  .prod .estado-txt.no{ color:var(--rojo); }
+  .prod.agotado{ opacity:.65; }
+  /* Interruptor grande */
+  .switch{ position:relative; display:inline-block; width:74px; height:40px; flex:none; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{ position:absolute; inset:0; border-radius:999px; background:#c0392b; cursor:pointer; transition:background .2s; }
+  .slider:before{ content:""; position:absolute; width:32px; height:32px; border-radius:50%; background:#fff; top:4px; left:4px; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + .slider{ background:var(--verde); }
+  .switch input:checked + .slider:before{ transform:translateX(34px); }
+  .switch input:disabled + .slider{ opacity:.5; cursor:wait; }
+  label{ display:block; font-weight:600; margin:12px 0 6px; }
+  input[type="password"]{ width:100%; padding:12px; border:1px solid #d8c9b4; border-radius:10px; font-size:1rem; background:#fff; }
+  .btn{ display:block; width:100%; text-align:center; background:var(--cafe); color:#fff; font-size:1.05rem; font-weight:800; padding:14px; border:none; border-radius:12px; cursor:pointer; margin-top:12px; }
+  .btn.chico{ background:#fff; color:var(--cafe); border:1px solid var(--cafe); font-size:.92rem; padding:10px; }
+  .msg{ border-radius:10px; padding:10px 14px; font-size:.92rem; margin:12px 0; display:none; }
+  .msg.error{ display:block; background:#fdecea; border:1px solid #e6b0aa; color:#922b21; }
+  .msg.ok{ display:block; background:#eafaf1; border:1px solid #a9dfbf; color:#1e6b3a; }
+  footer{ text-align:center; color:#8a7a70; font-size:.82rem; margin:18px 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔒 Pausa Bendita</h1>
+  <p>Control de disponibilidad — solo Francisco y Eli.<br>Apaga un producto cuando se termine y la página de pedidos lo marca AGOTADO al momento.</p>
+</header>
+
+<div class="msg" id="msg"></div>
+
+<div class="card" id="clave-box" style="display:none">
+  <label for="clave">Clave de acceso</label>
+  <input type="password" id="clave" placeholder="Escribe la clave" autocomplete="current-password">
+  <button class="btn" id="entrar">Entrar</button>
+</div>
+
+<div id="panel" style="display:none">
+  <div id="grupos"></div>
+  <button class="btn chico" id="salir">Cambiar clave guardada</button>
+</div>
+
+<footer>Pausa Bendita · Control interno</footer>
+
+<script>
+const API = "https://pausa-bendita-stock.novapcgdl.workers.dev";
+const GRUPOS = [
+  { titulo:"☕ Bebidas calientes", items:[
+    ["americano","Café Americano caliente"],
+    ["chocolate","Chocolate caliente"],
+    ["capuchino","Capuchino caliente"],
+    ["mazapanito","Mazapanito caliente"],
+    ["latte","Café Latte caliente"],
+    ["taro","Taro Latte caliente"],
+    ["matcha","Matcha caliente"]
+  ]},
+  { titulo:"🧊 Bebidas frías", items:[
+    ["rocas","Americano en las rocas"],
+    ["chocolatefrio","Chocolate frío grande"],
+    ["capuchinofrio","Capuchino frío grande"],
+    ["mazapanitofrio","Mazapanito frío grande"],
+    ["lattefrio","Café Latte frío grande"],
+    ["tarofrio","Taro Latte frío grande"],
+    ["matchafrio","Matcha frío grande"]
+  ]},
+  { titulo:"🥐 Para acompañar", items:[
+    ["dona","Dona grande"],
+    ["minidonas","Pack mini donas"],
+    ["muffin","Muffin"]
+  ]}
+];
+
+const msg = document.getElementById("msg");
+function mostrarMsg(texto, tipo){
+  msg.textContent = texto;
+  msg.className = "msg " + (tipo || "");
+  if (!tipo) msg.style.display = "none"; else msg.style.display = "block";
+}
+function clave(){ return localStorage.getItem("pb_clave") || ""; }
+
+function pintarPanel(){
+  const box = document.getElementById("grupos");
+  box.innerHTML = "";
+  for (const g of GRUPOS){
+    const h = document.createElement("h2");
+    h.textContent = g.titulo;
+    box.appendChild(h);
+    for (const [id, nombre] of g.items){
+      const div = document.createElement("div");
+      div.className = "prod";
+      div.id = "prod-" + id;
+      div.innerHTML = `<div><div class="nombre">${nombre}</div><div class="estado-txt ok" id="txt-${id}">Disponible</div></div>
+        <label class="switch"><input type="checkbox" id="sw-${id}" checked><span class="slider"></span></label>`;
+      box.appendChild(div);
+      div.querySelector("input").addEventListener("change", ev => cambiar(id, ev.target.checked));
+    }
+  }
+}
+
+function aplicarEstado(agotados){
+  for (const g of GRUPOS) for (const [id] of g.items){
+    const noHay = agotados.includes(id);
+    const sw = document.getElementById("sw-" + id);
+    const txt = document.getElementById("txt-" + id);
+    const card = document.getElementById("prod-" + id);
+    if (!sw) continue;
+    sw.checked = !noHay;
+    txt.textContent = noHay ? "Agotado" : "Disponible";
+    txt.className = "estado-txt " + (noHay ? "no" : "ok");
+    card.classList.toggle("agotado", noHay);
+  }
+}
+
+async function cargarEstado(){
+  try {
+    const r = await fetch(API + "/estado");
+    if (!r.ok) throw new Error("estado");
+    const data = await r.json();
+    aplicarEstado(Array.isArray(data.agotados) ? data.agotados : []);
+  } catch (e) {
+    mostrarMsg("No se pudo cargar el estado actual. Revisa tu conexión e intenta de nuevo.", "error");
+  }
+}
+
+async function cambiar(id, disponible){
+  const sw = document.getElementById("sw-" + id);
+  sw.disabled = true;
+  try {
+    const r = await fetch(API + "/toggle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-clave": clave() },
+      body: JSON.stringify({ id, disponible })
+    });
+    if (r.status === 401){
+      localStorage.removeItem("pb_clave");
+      document.getElementById("panel").style.display = "none";
+      document.getElementById("clave-box").style.display = "block";
+      mostrarMsg("La clave guardada ya no es válida. Escríbela de nuevo.", "error");
+      return;
+    }
+    if (!r.ok) throw new Error("toggle");
+    const data = await r.json();
+    aplicarEstado(Array.isArray(data.agotados) ? data.agotados : []);
+    mostrarMsg("Listo: cambio guardado ✓", "ok");
+    setTimeout(() => mostrarMsg("", ""), 2500);
+  } catch (e) {
+    sw.checked = !disponible; // revertir
+    mostrarMsg("No se pudo guardar el cambio. Revisa tu conexión e intenta de nuevo.", "error");
+  } finally {
+    sw.disabled = false;
+  }
+}
+
+function entrar(){
+  const v = document.getElementById("clave").value.trim();
+  if (!v){ mostrarMsg("Escribe la clave.", "error"); return; }
+  localStorage.setItem("pb_clave", v);
+  iniciar();
+}
+
+function iniciar(){
+  if (!clave()){
+    document.getElementById("clave-box").style.display = "block";
+    document.getElementById("panel").style.display = "none";
+    return;
+  }
+  document.getElementById("clave-box").style.display = "none";
+  document.getElementById("panel").style.display = "block";
+  pintarPanel();
+  cargarEstado();
+}
+
+document.getElementById("entrar").addEventListener("click", entrar);
+document.getElementById("clave").addEventListener("keydown", ev => { if (ev.key === "Enter") entrar(); });
+document.getElementById("salir").addEventListener("click", () => {
+  localStorage.removeItem("pb_clave");
+  document.getElementById("clave").value = "";
+  iniciar();
+});
+
+iniciar();
+</script>
+</body>
+</html>
