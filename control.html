@@ -19,6 +19,11 @@
   .prod .estado-txt.ok{ color:var(--verde); }
   .prod .estado-txt.no{ color:var(--rojo); }
   .prod.agotado{ opacity:.65; }
+  .prod.sabor{ margin-left:24px; padding:8px 12px; background:#fffdf8; }
+  .prod.sabor .nombre{ font-weight:600; font-size:.93rem; }
+  .switch.chica{ width:56px; height:30px; }
+  .switch.chica .slider:before{ width:22px; height:22px; }
+  .switch.chica input:checked + .slider:before{ transform:translateX(26px); }
   /* Interruptor grande */
   .switch{ position:relative; display:inline-block; width:74px; height:40px; flex:none; }
   .switch input{ opacity:0; width:0; height:0; }
@@ -80,9 +85,9 @@ const GRUPOS = [
     ["matchafrio","Matcha frío grande"]
   ]},
   { titulo:"🥐 Para acompañar", items:[
-    ["dona","Dona grande"],
+    ["dona","Dona grande",["Maple","Chocolate","Vainilla"]],
     ["minidonas","Pack mini donas"],
-    ["muffin","Muffin"]
+    ["muffin","Muffin",["Chocolate con chispas","Vainilla con blueberries"]]
   ]}
 ];
 
@@ -97,24 +102,37 @@ function clave(){ return localStorage.getItem("pb_clave") || ""; }
 function pintarPanel(){
   const box = document.getElementById("grupos");
   box.innerHTML = "";
+  const fila = (id, nombre, esSabor) => {
+    const div = document.createElement("div");
+    div.className = "prod" + (esSabor ? " sabor" : "");
+    div.id = "prod-" + id;
+    div.innerHTML = `<div><div class="nombre">${nombre}</div><div class="estado-txt ok" id="txt-${id}">Disponible</div></div>
+      <label class="switch${esSabor ? " chica" : ""}"><input type="checkbox" id="sw-${id}" checked><span class="slider"></span></label>`;
+    box.appendChild(div);
+    div.querySelector("input").addEventListener("change", ev => cambiar(id, ev.target.checked));
+  };
   for (const g of GRUPOS){
     const h = document.createElement("h2");
     h.textContent = g.titulo;
     box.appendChild(h);
-    for (const [id, nombre] of g.items){
-      const div = document.createElement("div");
-      div.className = "prod";
-      div.id = "prod-" + id;
-      div.innerHTML = `<div><div class="nombre">${nombre}</div><div class="estado-txt ok" id="txt-${id}">Disponible</div></div>
-        <label class="switch"><input type="checkbox" id="sw-${id}" checked><span class="slider"></span></label>`;
-      box.appendChild(div);
-      div.querySelector("input").addEventListener("change", ev => cambiar(id, ev.target.checked));
+    for (const [id, nombre, sabores] of g.items){
+      fila(id, nombre, false);
+      if (sabores) for (const s of sabores) fila(id + ":" + s, "Sabor: " + s, true);
     }
   }
 }
 
+function todosLosIds(){
+  const ids = [];
+  for (const g of GRUPOS) for (const [id, , sabores] of g.items){
+    ids.push(id);
+    if (sabores) for (const s of sabores) ids.push(id + ":" + s);
+  }
+  return ids;
+}
+
 function aplicarEstado(agotados){
-  for (const g of GRUPOS) for (const [id] of g.items){
+  for (const id of todosLosIds()){
     const noHay = agotados.includes(id);
     const sw = document.getElementById("sw-" + id);
     const txt = document.getElementById("txt-" + id);
