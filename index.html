@@ -158,6 +158,10 @@ const RECARGO_GRANDE = 10;
 const RECARGO_ALMENDRA = 10;
 const ESCENCIAS = ["Caramelo", "Vainilla", "Chocolate"];
 const RECARGO_ESCENCIA = 10;
+const FOTOS_VAR = {
+  dona: { "Chocolate": "img/dona.jpg", "Vainilla": "img/dona-vainilla.jpg", "Maple": "img/dona-maple.jpg" },
+  muffin: { "Chocolate con chispas": "img/muffin.jpg", "Vainilla con blueberries": "img/muffin-vainilla.jpg" }
+};
 const estado = {};   // configuración en curso por producto
 const carrito = [];  // líneas ya agregadas, cada una con su desglose
 
@@ -183,7 +187,7 @@ function render(){
     const div = document.createElement("div");
     div.className = "item";
     div.id = "item-" + it.id;
-    div.innerHTML = `<div class="fila"><img class="thumb" src="img/${it.id}.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="nombre">${it.nombre}<span class="badge-agotado" id="badge-${it.id}">AGOTADO</span></div><span class="precio" id="p-${it.id}">$${it.precio}</span></div>
+    div.innerHTML = `<div class="fila"><img class="thumb" id="thumb-${it.id}" src="img/${it.id}.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="nombre">${it.nombre}<span class="badge-agotado" id="badge-${it.id}">AGOTADO</span></div><span class="precio" id="p-${it.id}">$${it.precio}</span></div>
       ${grupos}
       <input class="extra-txt" id="x-${it.id}" type="text" placeholder="Extras o algo especial de esta bebida (opcional)">
       <div class="pie-item">
@@ -202,6 +206,10 @@ function render(){
     } else {
       estado[id][g] = g === "sobres" ? parseInt(b.dataset.v) : b.dataset.v;
       document.querySelectorAll(`[data-g="${g}"][data-id="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
+      if (g === "variante" && FOTOS_VAR[id] && FOTOS_VAR[id][b.dataset.v]){
+        const th = document.getElementById("thumb-" + id);
+        if (th) th.src = FOTOS_VAR[id][b.dataset.v];
+      }
     }
     if (g === "tamano" || g === "leche" || g === "escencia"){
       const it = MENU.find(m => m.id === id);
