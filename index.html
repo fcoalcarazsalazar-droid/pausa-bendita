@@ -108,7 +108,7 @@ Manda tu comprobante por el mismo WhatsApp y tu pedido queda apartado.</div>
 <script>
 const WHATSAPP = "523346431768"; // WhatsApp de Eli — recibe los pedidos de la cafetería
 const LECHE = ["Entera", "Deslactosada light", "De almendra"];
-const AZUCARES = ["Azúcar normal", "Sin azúcar", "Azúcar mascabado", "Endulzante sin calorías (stevia)"];
+const AZUCARES = ["Azúcar mascabado", "Stevia", "Sin azúcar"];
 const MENU = [
   { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu", tamanos:true, azucar:true },
   { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true, leche:true, azucar:true },
@@ -129,10 +129,11 @@ const MENU = [
   { id:"muffin", nombre:"Muffin", precio:39, seccion:"pan", variantes:{ etq:"Tipo de muffin", ops:["Chocolate con chispas", "Vainilla con blueberries"] } },
 ];
 const RECARGO_GRANDE = 10;
+const RECARGO_ALMENDRA = 10;
 const estado = {};   // configuración en curso por producto
 const carrito = [];  // líneas ya agregadas, cada una con su desglose
 
-function precioUnit(it, cfg){ return it.precio + (it.tamanos && cfg.tamano === "grande" ? RECARGO_GRANDE : 0); }
+function precioUnit(it, cfg){ return it.precio + (it.tamanos && cfg.tamano === "grande" ? RECARGO_GRANDE : 0) + (it.leche && cfg.leche === "De almendra" ? RECARGO_ALMENDRA : 0); }
 
 function render(){
   for (const it of MENU){
@@ -142,7 +143,7 @@ function render(){
       <button data-g="tamano" data-id="${it.id}" data-v="mediano" class="sel">Mediano 12oz</button>
       <button data-g="tamano" data-id="${it.id}" data-v="grande">Grande 16oz +$${RECARGO_GRANDE}</button></div></div>`;
     if (it.leche) grupos += `<div class="grupo"><div class="etq">Tipo de leche</div><div class="ops">
-      ${LECHE.map((l,i) => `<button data-g="leche" data-id="${it.id}" data-v="${l}" class="${i===0 ? "sel" : ""}">${l}</button>`).join("")}</div></div>`;
+      ${LECHE.map((l,i) => `<button data-g="leche" data-id="${it.id}" data-v="${l}" class="${i===0 ? "sel" : ""}">${l === "De almendra" ? "De almendra +$" + RECARGO_ALMENDRA : l}</button>`).join("")}</div></div>`;
     if (it.azucar) grupos += `<div class="grupo"><div class="etq">Endulzante</div><div class="ops">
       ${AZUCARES.map((a,i) => `<button data-g="azucar" data-id="${it.id}" data-v="${a}" class="${i===0 ? "sel" : ""}">${a}</button>`).join("")}</div></div>`;
     if (it.variantes) grupos += `<div class="grupo"><div class="etq">${it.variantes.etq}</div><div class="ops">
@@ -162,7 +163,7 @@ function render(){
     const id = b.dataset.id, g = b.dataset.g;
     estado[id][g] = b.dataset.v;
     document.querySelectorAll(`[data-g="${g}"][data-id="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
-    if (g === "tamano"){
+    if (g === "tamano" || g === "leche"){
       const it = MENU.find(m => m.id === id);
       document.getElementById("p-"+id).textContent = "$" + precioUnit(it, estado[id]);
     }
@@ -182,7 +183,7 @@ function render(){
 function desglose(it, cfg){
   const det = [];
   if (it.tamanos) det.push(cfg.tamano === "grande" ? "Grande 16oz" : "Mediano 12oz");
-  if (it.leche) det.push("leche " + cfg.leche.toLowerCase());
+  if (it.leche) det.push("leche " + cfg.leche.toLowerCase() + (cfg.leche === "De almendra" ? " (+$" + RECARGO_ALMENDRA + ")" : ""));
   if (it.azucar) det.push(cfg.azucar.toLowerCase());
   if (it.variantes) det.push(cfg.variante);
   if (cfg.extra) det.push(cfg.extra);
