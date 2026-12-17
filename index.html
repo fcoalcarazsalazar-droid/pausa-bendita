@@ -13,16 +13,24 @@
   header p{ color:#6b5a52; margin-top:4px; font-size:.95rem; }
   .aviso{ background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:10px 14px; font-size:.9rem; margin:12px 0; }
   h2{ color:var(--cafe); font-size:1.1rem; margin:20px 0 8px; }
-  .item{ display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:10px 14px; margin-bottom:8px; }
+  .item{ background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:10px 14px; margin-bottom:8px; }
+  .fila{ display:flex; align-items:center; justify-content:space-between; }
   .item .nombre{ font-weight:600; }
   .item .precio{ color:var(--acento); font-weight:700; white-space:nowrap; margin-left:8px; }
   .qty{ display:flex; align-items:center; gap:8px; }
   .qty button{ width:34px; height:34px; border-radius:50%; border:1px solid var(--acento); background:#fff; color:var(--acento); font-size:1.2rem; font-weight:700; cursor:pointer; }
   .qty span{ min-width:20px; text-align:center; font-weight:700; }
+  .tamanos{ display:none; gap:8px; margin-top:10px; }
+  .tamanos.activo{ display:flex; }
+  .tamanos button{ flex:1; padding:9px; border-radius:10px; border:1px solid var(--acento); background:#fff; font-weight:600; cursor:pointer; font-size:.9rem; }
+  .tamanos button.sel{ background:#f3e3cd; }
   label{ display:block; font-weight:600; margin:14px 0 6px; }
-  input, textarea{ width:100%; padding:11px; border:1px solid #d8c9b4; border-radius:10px; font-size:1rem; background:#fff; }
+  input, textarea, select{ width:100%; padding:11px; border:1px solid #d8c9b4; border-radius:10px; font-size:1rem; background:#fff; }
   .total{ display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:var(--cafe); margin:18px 0 6px; }
   .pago{ background:#fff; border:1px dashed var(--acento); border-radius:12px; padding:12px 14px; font-size:.92rem; margin:10px 0 16px; white-space:pre-line; }
+  .metodos{ display:flex; gap:8px; margin-bottom:6px; }
+  .metodos button{ flex:1; padding:12px; border-radius:10px; border:1px solid var(--acento); background:#fff; font-weight:700; cursor:pointer; }
+  .metodos button.sel{ background:#f3e3cd; }
   .btn{ display:block; width:100%; text-align:center; background:var(--verde); color:#fff; font-size:1.1rem; font-weight:800; padding:15px; border:none; border-radius:14px; cursor:pointer; text-decoration:none; }
   .btn:disabled{ background:#a9cbb6; }
   footer{ text-align:center; color:#8a7a70; font-size:.82rem; margin:18px 0 8px; }
@@ -39,8 +47,19 @@
 <h2>Bebidas calientes</h2>
 <div id="menu"></div>
 
+<h2>Bebidas frías (vaso grande)</h2>
+<div id="frias"></div>
+
 <h2>Para acompañar</h2>
 <div id="pan"></div>
+
+<label for="azucar">Endulzante para tus bebidas</label>
+<select id="azucar">
+  <option>Azúcar normal</option>
+  <option>Sin azúcar</option>
+  <option>Azúcar mascabado</option>
+  <option>Endulzante sin calorías (stevia)</option>
+</select>
 
 <label for="nombre">Tu nombre</label>
 <input id="nombre" type="text" placeholder="Ej. Goret" autocomplete="name">
@@ -49,14 +68,14 @@
 <input id="hora" type="time" min="08:00" max="19:00">
 
 <label for="notas">Algo más (opcional)</label>
-<textarea id="notas" rows="2" placeholder="Ej. sin azúcar, leche de avena…"></textarea>
+<textarea id="notas" rows="2" placeholder="Ej. un café sin azúcar y el otro normal…"></textarea>
 
 <div class="total"><span>Total</span><span id="total">$0</span></div>
 
 <label>¿Cómo quieres pagar?</label>
-<div style="display:flex;gap:8px;margin-bottom:6px">
-  <button type="button" class="metodo activo" id="m-transf" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--acento);background:#fff;font-weight:700;cursor:pointer">💳 Transferencia (antes)</button>
-  <button type="button" class="metodo" id="m-efect" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--acento);background:#fff;font-weight:700;cursor:pointer">💵 Efectivo al recoger</button>
+<div class="metodos">
+  <button type="button" id="m-transf" class="sel">💳 Transferencia (antes)</button>
+  <button type="button" id="m-efect">💵 Efectivo al recoger</button>
 </div>
 
 <div class="pago" id="pago-transf"><strong>💳 Transfiere a Mercado Pago:</strong>
@@ -70,44 +89,65 @@ Manda tu comprobante por el mismo WhatsApp y tu pedido queda apartado.</div>
 <footer>Café de Oaxaca, tueste fresco · Pausa Bendita</footer>
 
 <script>
-// === CONFIGURAR ANTES DE PUBLICAR ===
-const WHATSAPP = "523346431768"; // WhatsApp de Eli — recibe los pedidos de la cafetería (dado por Francisco 2026-12-17)
-// =====================================
+const WHATSAPP = "523346431768"; // WhatsApp de Eli — recibe los pedidos de la cafetería
 const MENU = [
-  { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu" },
-  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu" },
-  { id:"rocas", nombre:"Americano en las rocas", precio:60, seccion:"menu" },
-  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu" },
-  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu" },
-  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu" },
-  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu" },
-  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu" },
+  { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu", tamanos:true },
+  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true },
+  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu", tamanos:true },
+  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu", tamanos:true },
+  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu", tamanos:true },
+  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu", tamanos:true },
+  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu", tamanos:true },
+  { id:"rocas", nombre:"Americano en las rocas", precio:60, seccion:"frias" },
+  { id:"chocolatefrio", nombre:"Chocolate frío grande", precio:55, seccion:"frias" },
+  { id:"capuchinofrio", nombre:"Capuchino frío grande", precio:65, seccion:"frias" },
+  { id:"mazapanitofrio", nombre:"Mazapanito frío grande", precio:65, seccion:"frias" },
+  { id:"lattefrio", nombre:"Café Latte frío grande", precio:68, seccion:"frias" },
+  { id:"tarofrio", nombre:"Taro Latte frío grande", precio:68, seccion:"frias" },
+  { id:"matchafrio", nombre:"Matcha frío grande", precio:68, seccion:"frias" },
   { id:"dona", nombre:"Dona grande (maple, chocolate o vainilla)", precio:28, seccion:"pan" },
   { id:"minidonas", nombre:"Pack mini donas canela y azúcar", precio:20, seccion:"pan" },
   { id:"muffin", nombre:"Muffin (chocolate con chispas o vainilla con blueberries)", precio:39, seccion:"pan" },
 ];
-const cantidades = {};
+const RECARGO_GRANDE = 10;
+const cantidades = {}, tamanoSel = {};
+function precioUnit(it){ return it.precio + (it.tamanos && tamanoSel[it.id] === "grande" ? RECARGO_GRANDE : 0); }
 function render(){
-  for (const sec of ["menu","pan"]) document.getElementById(sec).innerHTML = "";
+  for (const sec of ["menu","frias","pan"]) document.getElementById(sec).innerHTML = "";
   for (const it of MENU){
     cantidades[it.id] = cantidades[it.id] || 0;
+    tamanoSel[it.id] = tamanoSel[it.id] || "mediano";
     const div = document.createElement("div");
     div.className = "item";
-    div.innerHTML = `<div><div class="nombre">${it.nombre}</div></div>
+    div.innerHTML = `<div class="fila"><div class="nombre">${it.nombre}</div>
       <div style="display:flex;align-items:center;gap:10px">
-        <span class="precio">$${it.precio}</span>
+        <span class="precio" id="p-${it.id}">$${it.precio}</span>
         <div class="qty"><button data-id="${it.id}" data-d="-1">−</button><span id="q-${it.id}">0</span><button data-id="${it.id}" data-d="1">+</button></div>
-      </div>`;
+      </div></div>
+      ${it.tamanos ? `<div class="tamanos" id="t-${it.id}">
+        <button data-tam="${it.id}" data-v="mediano" class="sel">Mediano 12oz</button>
+        <button data-tam="${it.id}" data-v="grande">Grande 16oz +$${RECARGO_GRANDE}</button>
+      </div>` : ""}`;
     document.getElementById(it.seccion).appendChild(div);
   }
   document.querySelectorAll(".qty button").forEach(b => b.addEventListener("click", () => {
     const id = b.dataset.id;
     cantidades[id] = Math.max(0, (cantidades[id]||0) + parseInt(b.dataset.d));
     document.getElementById("q-"+id).textContent = cantidades[id];
+    const t = document.getElementById("t-"+id);
+    if (t) t.classList.toggle("activo", cantidades[id] > 0);
+    actualizar();
+  }));
+  document.querySelectorAll("[data-tam]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.tam;
+    tamanoSel[id] = b.dataset.v;
+    document.querySelectorAll(`[data-tam="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
+    const it = MENU.find(m => m.id === id);
+    document.getElementById("p-"+id).textContent = "$" + precioUnit(it);
     actualizar();
   }));
 }
-function total(){ return MENU.reduce((s,it) => s + (cantidades[it.id]||0)*it.precio, 0); }
+function total(){ return MENU.reduce((s,it) => s + (cantidades[it.id]||0)*precioUnit(it), 0); }
 function actualizar(){
   document.getElementById("total").textContent = "$" + total();
   document.getElementById("enviar").disabled = total() === 0;
@@ -117,8 +157,8 @@ function elegirMetodo(m){
   metodoPago = m;
   document.getElementById("pago-transf").style.display = m === "transferencia" ? "block" : "none";
   document.getElementById("pago-efect").style.display = m === "efectivo" ? "block" : "none";
-  document.getElementById("m-transf").style.background = m === "transferencia" ? "#f3e3cd" : "#fff";
-  document.getElementById("m-efect").style.background = m === "efectivo" ? "#f3e3cd" : "#fff";
+  document.getElementById("m-transf").classList.toggle("sel", m === "transferencia");
+  document.getElementById("m-efect").classList.toggle("sel", m === "efectivo");
 }
 document.getElementById("m-transf").addEventListener("click", () => elegirMetodo("transferencia"));
 document.getElementById("m-efect").addEventListener("click", () => elegirMetodo("efectivo"));
@@ -126,14 +166,19 @@ document.getElementById("enviar").addEventListener("click", () => {
   const nombre = document.getElementById("nombre").value.trim();
   const hora = document.getElementById("hora").value;
   const notas = document.getElementById("notas").value.trim();
+  const azucar = document.getElementById("azucar").value;
   if (!nombre){ alert("Escribe tu nombre, por favor."); return; }
   if (!hora){ alert("Elige la hora en que pasas por tu pedido."); return; }
   let msg = "Hola Pausa Bendita ☕ quiero pedir para recoger:\n";
   for (const it of MENU){
     const q = cantidades[it.id]||0;
-    if (q>0) msg += `\n• ${q} × ${it.nombre} — $${q*it.precio}`;
+    if (q>0){
+      const tam = it.tamanos ? (tamanoSel[it.id] === "grande" ? " (Grande 16oz)" : " (Mediano 12oz)") : "";
+      msg += `\n• ${q} × ${it.nombre}${tam} — $${q*precioUnit(it)}`;
+    }
   }
-  msg += `\n\nTotal: $${total()}`;
+  msg += `\n\nEndulzante: ${azucar}`;
+  msg += `\nTotal: $${total()}`;
   msg += `\nNombre: ${nombre}`;
   msg += `\nPaso por él a las: ${hora}`;
   if (notas) msg += `\nNotas: ${notas}`;
