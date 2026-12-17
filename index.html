@@ -110,34 +110,36 @@ const WHATSAPP = "523346431768"; // WhatsApp de Eli — recibe los pedidos de la
 const LECHE = ["Entera", "Deslactosada light", "De almendra"];
 const AZUCARES = ["Azúcar mascabado", "Splenda", "Sin azúcar"];
 const MENU = [
-  { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu", tamanos:true, azucar:true },
-  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true, leche:true, azucar:true },
-  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu", tamanos:true, leche:true, azucar:true },
-  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu", tamanos:true, leche:true, azucar:true },
-  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true },
-  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true },
-  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true },
-  { id:"rocas", nombre:"Americano en las rocas", precio:60, seccion:"frias", azucar:true },
-  { id:"chocolatefrio", nombre:"Chocolate frío grande", precio:55, seccion:"frias", leche:true, azucar:true },
-  { id:"capuchinofrio", nombre:"Capuchino frío grande", precio:65, seccion:"frias", leche:true, azucar:true },
-  { id:"mazapanitofrio", nombre:"Mazapanito frío grande", precio:65, seccion:"frias", leche:true, azucar:true },
-  { id:"lattefrio", nombre:"Café Latte frío grande", precio:68, seccion:"frias", leche:true, azucar:true },
-  { id:"tarofrio", nombre:"Taro Latte frío grande", precio:68, seccion:"frias", leche:true, azucar:true },
-  { id:"matchafrio", nombre:"Matcha frío grande", precio:68, seccion:"frias", leche:true, azucar:true },
+  { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu", tamanos:true, azucar:true, escencias:true },
+  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true, leche:true, azucar:true, escencias:true },
+  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu", tamanos:true, leche:true, azucar:true, escencias:true },
+  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu", tamanos:true, leche:true, azucar:true, escencias:true },
+  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true, escencias:true },
+  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true, escencias:true },
+  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true, escencias:true },
+  { id:"rocas", nombre:"Americano en las rocas", precio:60, seccion:"frias", azucar:true, escencias:true },
+  { id:"chocolatefrio", nombre:"Chocolate frío grande", precio:55, seccion:"frias", leche:true, azucar:true, escencias:true },
+  { id:"capuchinofrio", nombre:"Capuchino frío grande", precio:65, seccion:"frias", leche:true, azucar:true, escencias:true },
+  { id:"mazapanitofrio", nombre:"Mazapanito frío grande", precio:65, seccion:"frias", leche:true, azucar:true, escencias:true },
+  { id:"lattefrio", nombre:"Café Latte frío grande", precio:68, seccion:"frias", leche:true, azucar:true, escencias:true },
+  { id:"tarofrio", nombre:"Taro Latte frío grande", precio:68, seccion:"frias", leche:true, azucar:true, escencias:true },
+  { id:"matchafrio", nombre:"Matcha frío grande", precio:68, seccion:"frias", leche:true, azucar:true, escencias:true },
   { id:"dona", nombre:"Dona grande", precio:28, seccion:"pan", variantes:{ etq:"Sabor de la dona", ops:["Maple", "Chocolate", "Vainilla"] } },
   { id:"minidonas", nombre:"Pack mini donas canela y azúcar", precio:20, seccion:"pan" },
   { id:"muffin", nombre:"Muffin", precio:39, seccion:"pan", variantes:{ etq:"Tipo de muffin", ops:["Chocolate con chispas", "Vainilla con blueberries"] } },
 ];
 const RECARGO_GRANDE = 10;
 const RECARGO_ALMENDRA = 10;
+const ESCENCIAS = ["Caramelo", "Vainilla", "Chocolate"];
+const RECARGO_ESCENCIA = 10;
 const estado = {};   // configuración en curso por producto
 const carrito = [];  // líneas ya agregadas, cada una con su desglose
 
-function precioUnit(it, cfg){ return it.precio + (it.tamanos && cfg.tamano === "grande" ? RECARGO_GRANDE : 0) + (it.leche && cfg.leche === "De almendra" ? RECARGO_ALMENDRA : 0); }
+function precioUnit(it, cfg){ return it.precio + (it.tamanos && cfg.tamano === "grande" ? RECARGO_GRANDE : 0) + (it.leche && cfg.leche === "De almendra" ? RECARGO_ALMENDRA : 0) + (it.escencias ? (cfg.escencias || []).length * RECARGO_ESCENCIA : 0); }
 
 function render(){
   for (const it of MENU){
-    estado[it.id] = { qty:1, tamano:"mediano", leche:LECHE[0], azucar:AZUCARES[0], variante: it.variantes ? it.variantes.ops[0] : null, extra:"" };
+    estado[it.id] = { qty:1, tamano:"mediano", leche:LECHE[0], azucar:AZUCARES[0], escencias:[], variante: it.variantes ? it.variantes.ops[0] : null, extra:"" };
     let grupos = "";
     if (it.tamanos) grupos += `<div class="grupo"><div class="etq">Tamaño</div><div class="ops">
       <button data-g="tamano" data-id="${it.id}" data-v="mediano" class="sel">Mediano 12oz</button>
@@ -146,6 +148,8 @@ function render(){
       ${LECHE.map((l,i) => `<button data-g="leche" data-id="${it.id}" data-v="${l}" class="${i===0 ? "sel" : ""}">${l === "De almendra" ? "De almendra +$" + RECARGO_ALMENDRA : l}</button>`).join("")}</div></div>`;
     if (it.azucar) grupos += `<div class="grupo"><div class="etq">Endulzante</div><div class="ops">
       ${AZUCARES.map((a,i) => `<button data-g="azucar" data-id="${it.id}" data-v="${a}" class="${i===0 ? "sel" : ""}">${a}</button>`).join("")}</div></div>`;
+    if (it.escencias) grupos += `<div class="grupo"><div class="etq">Escencias (opcional, +$${RECARGO_ESCENCIA} c/u)</div><div class="ops">
+      ${ESCENCIAS.map(e => `<button data-g="escencia" data-id="${it.id}" data-v="${e}">${e}</button>`).join("")}</div></div>`;
     if (it.variantes) grupos += `<div class="grupo"><div class="etq">${it.variantes.etq}</div><div class="ops">
       ${it.variantes.ops.map((o,i) => `<button data-g="variante" data-id="${it.id}" data-v="${o}" class="${i===0 ? "sel" : ""}">${o}</button>`).join("")}</div></div>`;
     const div = document.createElement("div");
@@ -161,9 +165,16 @@ function render(){
   }
   document.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => {
     const id = b.dataset.id, g = b.dataset.g;
-    estado[id][g] = b.dataset.v;
-    document.querySelectorAll(`[data-g="${g}"][data-id="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
-    if (g === "tamano" || g === "leche"){
+    if (g === "escencia"){
+      const arr = estado[id].escencias;
+      const i = arr.indexOf(b.dataset.v);
+      if (i >= 0) arr.splice(i, 1); else arr.push(b.dataset.v);
+      b.classList.toggle("sel", i < 0);
+    } else {
+      estado[id][g] = b.dataset.v;
+      document.querySelectorAll(`[data-g="${g}"][data-id="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
+    }
+    if (g === "tamano" || g === "leche" || g === "escencia"){
       const it = MENU.find(m => m.id === id);
       document.getElementById("p-"+id).textContent = "$" + precioUnit(it, estado[id]);
     }
@@ -185,6 +196,7 @@ function desglose(it, cfg){
   if (it.tamanos) det.push(cfg.tamano === "grande" ? "Grande 16oz" : "Mediano 12oz");
   if (it.leche) det.push("leche " + cfg.leche.toLowerCase() + (cfg.leche === "De almendra" ? " (+$" + RECARGO_ALMENDRA + ")" : ""));
   if (it.azucar) det.push(cfg.azucar.toLowerCase());
+  if (it.escencias && cfg.escencias) for (const e of cfg.escencias) det.push("esencia de " + e.toLowerCase() + " (+$" + RECARGO_ESCENCIA + ")");
   if (it.variantes) det.push(cfg.variante);
   if (cfg.extra) det.push(cfg.extra);
   return det;
@@ -192,7 +204,7 @@ function desglose(it, cfg){
 
 function agregar(id){
   const it = MENU.find(m => m.id === id);
-  const cfg = { ...estado[id], extra: document.getElementById("x-"+id).value.trim() };
+  const cfg = { ...estado[id], escencias: [...(estado[id].escencias || [])], extra: document.getElementById("x-"+id).value.trim() };
   const unit = precioUnit(it, cfg);
   carrito.push({ nombre: it.nombre, qty: cfg.qty, unit, det: desglose(it, cfg) });
   pintarCarrito();
