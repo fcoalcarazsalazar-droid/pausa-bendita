@@ -17,8 +17,9 @@
   .cats{ display:flex; gap:8px; margin:14px 0 6px; position:sticky; top:0; z-index:5; background:var(--crema); padding:8px 0; }
   .cats button{ flex:1; padding:13px 6px; border-radius:12px; border:1px solid var(--acento); background:#fff; font-weight:800; cursor:pointer; font-size:.95rem; color:var(--cafe); }
   .cats button.sel{ background:var(--cafe); color:#fff; }
-  .seccion{ display:none; }
-  .seccion.activa{ display:block; }
+  .seccion{ display:block; }
+  .sec-tit{ color:var(--cafe); font-size:1.28rem; margin:22px 0 10px; scroll-margin-top:78px; }
+  .sec-tit:first-of-type{ margin-top:8px; }
   .item{ background:#fff; border:1px solid #e5d9c8; border-radius:16px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(75,46,43,.07); }
   .fila{ display:flex; align-items:center; justify-content:space-between; }
   .item .nombre{ font-weight:700; }
@@ -85,8 +86,11 @@
   <button data-cat="pan">🥐 Para acompañar</button>
 </div>
 
-<div class="seccion activa" id="sec-menu"></div>
+<h2 class="sec-tit" id="tit-menu">☕ Bebidas calientes</h2>
+<div class="seccion" id="sec-menu"></div>
+<h2 class="sec-tit" id="tit-frias">🧊 Bebidas frías</h2>
 <div class="seccion" id="sec-frias"></div>
+<h2 class="sec-tit" id="tit-pan">🥐 Para acompañar</h2>
 <div class="seccion" id="sec-pan"></div>
 
 <div id="carrito-box">
@@ -211,7 +215,7 @@ function render(){
   document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => agregar(b.dataset.add)));
   document.querySelectorAll(".cats button").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".cats button").forEach(x => x.classList.toggle("sel", x === b));
-    document.querySelectorAll(".seccion").forEach(s => s.classList.toggle("activa", s.id === "sec-" + b.dataset.cat));
+    document.getElementById("tit-" + b.dataset.cat).scrollIntoView({ behavior:"smooth" });
   }));
 }
 
@@ -302,6 +306,19 @@ const STOCK_URL = "https://pausa-bendita-stock.novapcgdl.workers.dev/estado";
 fetch(STOCK_URL).then(r => r.ok ? r.json() : null).then(data => {
   if (!data || !Array.isArray(data.agotados)) return;
   for (const id of data.agotados){
+    if (id.startsWith("escencia:") || id.startsWith("extra:")){
+      // Extras apagados desde el control: escencia suelta, leche de almendra o tamaño grande.
+      let grupo, valor;
+      if (id.startsWith("escencia:")){ grupo = "escencia"; valor = id.slice(9); }
+      else if (id === "extra:almendra"){ grupo = "leche"; valor = "De almendra"; }
+      else { grupo = "tamano"; valor = "grande"; }
+      document.querySelectorAll(`[data-g="${grupo}"][data-v="${valor}"]`).forEach(b => {
+        b.disabled = true;
+        b.classList.add("sin-stock");
+        b.classList.remove("sel");
+      });
+      continue;
+    }
     if (id.includes(":")){
       // Agotado a nivel sabor: «dona:Maple», «muffin:Chocolate con chispas», etc.
       const corte = id.indexOf(":");
