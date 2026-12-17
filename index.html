@@ -22,9 +22,10 @@
   .sec-tit{ color:var(--cafe); font-size:1.28rem; margin:22px 0 10px; scroll-margin-top:78px; }
   .sec-tit:first-of-type{ margin-top:8px; }
   .item{ background:#fff; border:1px solid #e5d9c8; border-radius:16px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(75,46,43,.07); }
-  .fila{ display:flex; align-items:center; justify-content:space-between; }
+  .fila{ display:flex; align-items:center; gap:10px; }
+  .thumb{ width:56px; height:56px; border-radius:12px; object-fit:cover; flex:none; }
   .item .nombre{ font-weight:700; }
-  .item .precio{ color:var(--acento); font-weight:800; white-space:nowrap; margin-left:8px; }
+  .item .precio{ color:var(--acento); font-weight:800; white-space:nowrap; margin-left:auto; }
   .grupo{ margin-top:10px; }
   .etq{ font-size:.82rem; font-weight:700; color:#6b5a52; margin-bottom:5px; }
   .ops{ display:flex; gap:6px; flex-wrap:wrap; }
@@ -182,7 +183,7 @@ function render(){
     const div = document.createElement("div");
     div.className = "item";
     div.id = "item-" + it.id;
-    div.innerHTML = `<div class="fila"><div class="nombre">${it.nombre}<span class="badge-agotado" id="badge-${it.id}">AGOTADO</span></div><span class="precio" id="p-${it.id}">$${it.precio}</span></div>
+    div.innerHTML = `<div class="fila"><img class="thumb" src="img/${it.id}.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="nombre">${it.nombre}<span class="badge-agotado" id="badge-${it.id}">AGOTADO</span></div><span class="precio" id="p-${it.id}">$${it.precio}</span></div>
       ${grupos}
       <input class="extra-txt" id="x-${it.id}" type="text" placeholder="Extras o algo especial de esta bebida (opcional)">
       <div class="pie-item">
