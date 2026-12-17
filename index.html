@@ -12,32 +12,47 @@
   header h1{ color:var(--cafe); font-size:1.7rem; }
   header p{ color:#6b5a52; margin-top:4px; font-size:.95rem; }
   .aviso{ background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:10px 14px; font-size:.9rem; margin:12px 0; }
-  h2{ color:var(--cafe); font-size:1.1rem; margin:20px 0 8px; }
-  .item{ background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:10px 14px; margin-bottom:8px; }
+  .cats{ display:flex; gap:8px; margin:14px 0 6px; }
+  .cats button{ flex:1; padding:13px 6px; border-radius:12px; border:1px solid var(--acento); background:#fff; font-weight:800; cursor:pointer; font-size:.95rem; color:var(--cafe); }
+  .cats button.sel{ background:var(--cafe); color:#fff; }
+  .seccion{ display:none; }
+  .seccion.activa{ display:block; }
+  .item{ background:#fff; border:1px solid #e5d9c8; border-radius:12px; padding:12px 14px; margin-bottom:10px; }
   .fila{ display:flex; align-items:center; justify-content:space-between; }
-  .item .nombre{ font-weight:600; }
-  .item .precio{ color:var(--acento); font-weight:700; white-space:nowrap; margin-left:8px; }
-  .qty{ display:flex; align-items:center; gap:8px; }
-  .qty button{ width:34px; height:34px; border-radius:50%; border:1px solid var(--acento); background:#fff; color:var(--acento); font-size:1.2rem; font-weight:700; cursor:pointer; }
-  .qty span{ min-width:20px; text-align:center; font-weight:700; }
-  .extras{ display:none; margin-top:10px; }
-  .extras.activo{ display:block; }
-  .extras .grupo{ margin-bottom:8px; }
-  .extras .grupo:last-child{ margin-bottom:0; }
-  .extras .etq{ font-size:.82rem; font-weight:700; color:#6b5a52; margin-bottom:5px; }
+  .item .nombre{ font-weight:700; }
+  .item .precio{ color:var(--acento); font-weight:800; white-space:nowrap; margin-left:8px; }
+  .grupo{ margin-top:10px; }
+  .etq{ font-size:.82rem; font-weight:700; color:#6b5a52; margin-bottom:5px; }
   .ops{ display:flex; gap:6px; flex-wrap:wrap; }
   .ops button{ flex:1; min-width:30%; padding:8px 6px; border-radius:10px; border:1px solid var(--acento); background:#fff; font-weight:600; cursor:pointer; font-size:.88rem; }
   .ops button.sel{ background:#f3e3cd; }
-  label{ display:block; font-weight:600; margin:14px 0 6px; }
+  .pie-item{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; gap:10px; }
+  .qty{ display:flex; align-items:center; gap:8px; }
+  .qty button{ width:34px; height:34px; border-radius:50%; border:1px solid var(--acento); background:#fff; color:var(--acento); font-size:1.2rem; font-weight:700; cursor:pointer; }
+  .qty span{ min-width:20px; text-align:center; font-weight:700; }
+  .agregar{ flex:1; padding:11px; border:none; border-radius:10px; background:var(--acento); color:#fff; font-weight:800; cursor:pointer; font-size:.95rem; }
+  .agregar:active{ opacity:.8; }
   input, textarea, select{ width:100%; padding:11px; border:1px solid #d8c9b4; border-radius:10px; font-size:1rem; background:#fff; }
-  .total{ display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:var(--cafe); margin:18px 0 6px; }
-  .pago{ background:#fff; border:1px dashed var(--acento); border-radius:12px; padding:12px 14px; font-size:.92rem; margin:10px 0 16px; white-space:pre-line; }
+  .item input.extra-txt{ margin-top:8px; padding:9px; font-size:.92rem; }
+  #carrito-box{ background:#fff; border:2px solid var(--cafe); border-radius:14px; padding:14px; margin-top:20px; }
+  #carrito-box h2{ color:var(--cafe); font-size:1.1rem; margin-bottom:8px; }
+  .linea{ border-bottom:1px dashed #e5d9c8; padding:8px 0; }
+  .linea:last-of-type{ border-bottom:none; }
+  .linea .l1{ display:flex; justify-content:space-between; font-weight:700; }
+  .linea .l2{ font-size:.86rem; color:#6b5a52; margin-top:2px; }
+  .linea button{ background:none; border:none; color:#b03a2e; font-weight:700; cursor:pointer; font-size:.85rem; padding:2px 0; }
+  .vacio{ color:#8a7a70; font-size:.92rem; }
+  label{ display:block; font-weight:600; margin:14px 0 6px; }
+  .total{ display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:var(--cafe); margin:16px 0 6px; }
+  .pago{ background:#fffdf8; border:1px dashed var(--acento); border-radius:12px; padding:12px 14px; font-size:.92rem; margin:10px 0 16px; white-space:pre-line; }
   .metodos{ display:flex; gap:8px; margin-bottom:6px; }
   .metodos button{ flex:1; padding:12px; border-radius:10px; border:1px solid var(--acento); background:#fff; font-weight:700; cursor:pointer; }
   .metodos button.sel{ background:#f3e3cd; }
-  .btn{ display:block; width:100%; text-align:center; background:var(--verde); color:#fff; font-size:1.1rem; font-weight:800; padding:15px; border:none; border-radius:14px; cursor:pointer; text-decoration:none; }
+  .btn{ display:block; width:100%; text-align:center; background:var(--verde); color:#fff; font-size:1.1rem; font-weight:800; padding:15px; border:none; border-radius:14px; cursor:pointer; }
   .btn:disabled{ background:#a9cbb6; }
   footer{ text-align:center; color:#8a7a70; font-size:.82rem; margin:18px 0 8px; }
+  .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--cafe); color:#fff; padding:10px 18px; border-radius:999px; font-weight:700; font-size:.92rem; opacity:0; pointer-events:none; transition:opacity .25s; }
+  .toast.ver{ opacity:1; }
 </style>
 </head>
 <body>
@@ -46,134 +61,165 @@
   <p>Pide antes y recoge al pasar. Paga por transferencia o en efectivo al recoger.<br>Parques de Tesistán · Lun a Vie 8:00–19:00</p>
 </header>
 
-<div class="aviso">📍 Recoges en Parque Agua Azul 1465-int 1, Parques de Tesistán. Tu pedido queda confirmado cuando te respondamos por WhatsApp.</div>
+<div class="aviso">📍 Recoges en Parque Agua Azul 1465-int 1, Parques de Tesistán. Arma cada bebida a tu gusto y agrégala al carrito: así cada una llega con su desglose y no hay confusiones.</div>
 
-<h2>Bebidas calientes</h2>
-<div id="menu"></div>
-
-<h2>Bebidas frías (vaso grande)</h2>
-<div id="frias"></div>
-
-<h2>Para acompañar</h2>
-<div id="pan"></div>
-
-<label for="azucar">Endulzante para tus bebidas</label>
-<select id="azucar">
-  <option>Azúcar normal</option>
-  <option>Sin azúcar</option>
-  <option>Azúcar mascabado</option>
-  <option>Endulzante sin calorías (stevia)</option>
-</select>
-
-<label for="nombre">Tu nombre</label>
-<input id="nombre" type="text" placeholder="Ej. Goret" autocomplete="name">
-
-<label for="hora">¿A qué hora pasas por tu pedido?</label>
-<input id="hora" type="time" min="08:00" max="19:00">
-
-<label for="notas">Algo más (opcional)</label>
-<textarea id="notas" rows="2" placeholder="Ej. un café sin azúcar y el otro normal…"></textarea>
-
-<div class="total"><span>Total</span><span id="total">$0</span></div>
-
-<label>¿Cómo quieres pagar?</label>
-<div class="metodos">
-  <button type="button" id="m-transf" class="sel">💳 Transferencia (antes)</button>
-  <button type="button" id="m-efect">💵 Efectivo al recoger</button>
+<div class="cats">
+  <button data-cat="menu" class="sel">☕ Calientes</button>
+  <button data-cat="frias">🧊 Frías</button>
+  <button data-cat="pan">🥐 Para acompañar</button>
 </div>
 
-<div class="pago" id="pago-transf"><strong>💳 Transfiere a Mercado Pago:</strong>
+<div class="seccion activa" id="sec-menu"></div>
+<div class="seccion" id="sec-frias"></div>
+<div class="seccion" id="sec-pan"></div>
+
+<div id="carrito-box">
+  <h2>🛒 Tu pedido</h2>
+  <div id="lineas"><p class="vacio">Tu carrito está vacío. Elige una categoría, arma tu bebida y toca «Agregar al carrito».</p></div>
+  <div class="total"><span>Total</span><span id="total">$0</span></div>
+
+  <label for="nombre">Tu nombre</label>
+  <input id="nombre" type="text" placeholder="Ej. Goret" autocomplete="name">
+
+  <label for="hora">¿A qué hora pasas por tu pedido?</label>
+  <input id="hora" type="time" min="08:00" max="19:00">
+
+  <label for="notas">Algo más (opcional)</label>
+  <textarea id="notas" rows="2" placeholder="Ej. lo recoge otra persona…"></textarea>
+
+  <label>¿Cómo quieres pagar?</label>
+  <div class="metodos">
+    <button type="button" id="m-transf" class="sel">💳 Transferencia (antes)</button>
+    <button type="button" id="m-efect">💵 Efectivo al recoger</button>
+  </div>
+
+  <div class="pago" id="pago-transf"><strong>💳 Transfiere a Mercado Pago:</strong>
 CLABE: 722969010532297020
 A nombre de: Francisco Alcaraz Salazar
 Manda tu comprobante por el mismo WhatsApp y tu pedido queda apartado.</div>
-<div class="pago" id="pago-efect" style="display:none">💵 Pagas en efectivo al recoger tu pedido. ¡Así de fácil!</div>
+  <div class="pago" id="pago-efect" style="display:none">💵 Pagas en efectivo al recoger tu pedido. ¡Así de fácil!</div>
 
-<button class="btn" id="enviar" disabled>Enviar pedido por WhatsApp</button>
+  <button class="btn" id="enviar" disabled>Enviar pedido por WhatsApp</button>
+</div>
 
 <footer>Café de Oaxaca, tueste fresco · Pausa Bendita</footer>
+<div class="toast" id="toast">Agregado al carrito ✓</div>
 
 <script>
 const WHATSAPP = "523346431768"; // WhatsApp de Eli — recibe los pedidos de la cafetería
 const LECHE = ["Entera", "Deslactosada light", "De almendra"];
+const AZUCARES = ["Azúcar normal", "Sin azúcar", "Azúcar mascabado", "Endulzante sin calorías (stevia)"];
 const MENU = [
-  { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu", tamanos:true },
-  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true, leche:true },
-  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu", tamanos:true, leche:true },
-  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu", tamanos:true, leche:true },
-  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true },
-  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true },
-  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu", tamanos:true, leche:true },
-  { id:"rocas", nombre:"Americano en las rocas", precio:60, seccion:"frias" },
-  { id:"chocolatefrio", nombre:"Chocolate frío grande", precio:55, seccion:"frias", leche:true },
-  { id:"capuchinofrio", nombre:"Capuchino frío grande", precio:65, seccion:"frias", leche:true },
-  { id:"mazapanitofrio", nombre:"Mazapanito frío grande", precio:65, seccion:"frias", leche:true },
-  { id:"lattefrio", nombre:"Café Latte frío grande", precio:68, seccion:"frias", leche:true },
-  { id:"tarofrio", nombre:"Taro Latte frío grande", precio:68, seccion:"frias", leche:true },
-  { id:"matchafrio", nombre:"Matcha frío grande", precio:68, seccion:"frias", leche:true },
+  { id:"americano", nombre:"Café Americano caliente", precio:55, seccion:"menu", tamanos:true, azucar:true },
+  { id:"chocolate", nombre:"Chocolate caliente", precio:55, seccion:"menu", tamanos:true, leche:true, azucar:true },
+  { id:"capuchino", nombre:"Capuchino caliente", precio:65, seccion:"menu", tamanos:true, leche:true, azucar:true },
+  { id:"mazapanito", nombre:"Mazapanito caliente", precio:65, seccion:"menu", tamanos:true, leche:true, azucar:true },
+  { id:"latte", nombre:"Café Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true },
+  { id:"taro", nombre:"Taro Latte caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true },
+  { id:"matcha", nombre:"Matcha caliente", precio:68, seccion:"menu", tamanos:true, leche:true, azucar:true },
+  { id:"rocas", nombre:"Americano en las rocas", precio:60, seccion:"frias", azucar:true },
+  { id:"chocolatefrio", nombre:"Chocolate frío grande", precio:55, seccion:"frias", leche:true, azucar:true },
+  { id:"capuchinofrio", nombre:"Capuchino frío grande", precio:65, seccion:"frias", leche:true, azucar:true },
+  { id:"mazapanitofrio", nombre:"Mazapanito frío grande", precio:65, seccion:"frias", leche:true, azucar:true },
+  { id:"lattefrio", nombre:"Café Latte frío grande", precio:68, seccion:"frias", leche:true, azucar:true },
+  { id:"tarofrio", nombre:"Taro Latte frío grande", precio:68, seccion:"frias", leche:true, azucar:true },
+  { id:"matchafrio", nombre:"Matcha frío grande", precio:68, seccion:"frias", leche:true, azucar:true },
   { id:"dona", nombre:"Dona grande", precio:28, seccion:"pan", variantes:{ etq:"Sabor de la dona", ops:["Maple", "Chocolate", "Vainilla"] } },
   { id:"minidonas", nombre:"Pack mini donas canela y azúcar", precio:20, seccion:"pan" },
   { id:"muffin", nombre:"Muffin", precio:39, seccion:"pan", variantes:{ etq:"Tipo de muffin", ops:["Chocolate con chispas", "Vainilla con blueberries"] } },
 ];
 const RECARGO_GRANDE = 10;
-const cantidades = {}, tamanoSel = {}, lecheSel = {}, varianteSel = {};
-function precioUnit(it){ return it.precio + (it.tamanos && tamanoSel[it.id] === "grande" ? RECARGO_GRANDE : 0); }
+const estado = {};   // configuración en curso por producto
+const carrito = [];  // líneas ya agregadas, cada una con su desglose
+
+function precioUnit(it, cfg){ return it.precio + (it.tamanos && cfg.tamano === "grande" ? RECARGO_GRANDE : 0); }
+
 function render(){
-  for (const sec of ["menu","frias","pan"]) document.getElementById(sec).innerHTML = "";
   for (const it of MENU){
-    cantidades[it.id] = cantidades[it.id] || 0;
-    tamanoSel[it.id] = tamanoSel[it.id] || "mediano";
-    lecheSel[it.id] = lecheSel[it.id] || "Entera";
-    if (it.variantes) varianteSel[it.id] = varianteSel[it.id] || it.variantes.ops[0];
-    let extras = "";
-    if (it.tamanos) extras += `<div class="grupo"><div class="etq">Tamaño</div><div class="ops">
-      <button data-tam="${it.id}" data-v="mediano" class="sel">Mediano 12oz</button>
-      <button data-tam="${it.id}" data-v="grande">Grande 16oz +$${RECARGO_GRANDE}</button></div></div>`;
-    if (it.leche) extras += `<div class="grupo"><div class="etq">Tipo de leche</div><div class="ops">
-      ${LECHE.map((l,i) => `<button data-leche="${it.id}" data-v="${l}" class="${i===0 ? "sel" : ""}">${l}</button>`).join("")}</div></div>`;
-    if (it.variantes) extras += `<div class="grupo"><div class="etq">${it.variantes.etq}</div><div class="ops">
-      ${it.variantes.ops.map((o,i) => `<button data-var="${it.id}" data-v="${o}" class="${i===0 ? "sel" : ""}">${o}</button>`).join("")}</div></div>`;
+    estado[it.id] = { qty:1, tamano:"mediano", leche:LECHE[0], azucar:AZUCARES[0], variante: it.variantes ? it.variantes.ops[0] : null, extra:"" };
+    let grupos = "";
+    if (it.tamanos) grupos += `<div class="grupo"><div class="etq">Tamaño</div><div class="ops">
+      <button data-g="tamano" data-id="${it.id}" data-v="mediano" class="sel">Mediano 12oz</button>
+      <button data-g="tamano" data-id="${it.id}" data-v="grande">Grande 16oz +$${RECARGO_GRANDE}</button></div></div>`;
+    if (it.leche) grupos += `<div class="grupo"><div class="etq">Tipo de leche</div><div class="ops">
+      ${LECHE.map((l,i) => `<button data-g="leche" data-id="${it.id}" data-v="${l}" class="${i===0 ? "sel" : ""}">${l}</button>`).join("")}</div></div>`;
+    if (it.azucar) grupos += `<div class="grupo"><div class="etq">Endulzante</div><div class="ops">
+      ${AZUCARES.map((a,i) => `<button data-g="azucar" data-id="${it.id}" data-v="${a}" class="${i===0 ? "sel" : ""}">${a}</button>`).join("")}</div></div>`;
+    if (it.variantes) grupos += `<div class="grupo"><div class="etq">${it.variantes.etq}</div><div class="ops">
+      ${it.variantes.ops.map((o,i) => `<button data-g="variante" data-id="${it.id}" data-v="${o}" class="${i===0 ? "sel" : ""}">${o}</button>`).join("")}</div></div>`;
     const div = document.createElement("div");
     div.className = "item";
-    div.innerHTML = `<div class="fila"><div class="nombre">${it.nombre}</div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="precio" id="p-${it.id}">$${it.precio}</span>
-        <div class="qty"><button data-id="${it.id}" data-d="-1">−</button><span id="q-${it.id}">0</span><button data-id="${it.id}" data-d="1">+</button></div>
-      </div></div>
-      ${extras ? `<div class="extras" id="t-${it.id}">${extras}</div>` : ""}`;
-    document.getElementById(it.seccion).appendChild(div);
+    div.innerHTML = `<div class="fila"><div class="nombre">${it.nombre}</div><span class="precio" id="p-${it.id}">$${it.precio}</span></div>
+      ${grupos}
+      <input class="extra-txt" id="x-${it.id}" type="text" placeholder="Extras o algo especial de esta bebida (opcional)">
+      <div class="pie-item">
+        <div class="qty"><button data-q="-1" data-id="${it.id}">−</button><span id="q-${it.id}">1</span><button data-q="1" data-id="${it.id}">+</button></div>
+        <button class="agregar" data-add="${it.id}">Agregar al carrito</button>
+      </div>`;
+    document.getElementById("sec-" + it.seccion).appendChild(div);
   }
-  document.querySelectorAll(".qty button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.id, g = b.dataset.g;
+    estado[id][g] = b.dataset.v;
+    document.querySelectorAll(`[data-g="${g}"][data-id="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
+    if (g === "tamano"){
+      const it = MENU.find(m => m.id === id);
+      document.getElementById("p-"+id).textContent = "$" + precioUnit(it, estado[id]);
+    }
+  }));
+  document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => {
     const id = b.dataset.id;
-    cantidades[id] = Math.max(0, (cantidades[id]||0) + parseInt(b.dataset.d));
-    document.getElementById("q-"+id).textContent = cantidades[id];
-    const t = document.getElementById("t-"+id);
-    if (t) t.classList.toggle("activo", cantidades[id] > 0);
-    actualizar();
+    estado[id].qty = Math.max(1, Math.min(20, estado[id].qty + parseInt(b.dataset.q)));
+    document.getElementById("q-"+id).textContent = estado[id].qty;
   }));
-  document.querySelectorAll("[data-tam]").forEach(b => b.addEventListener("click", () => {
-    const id = b.dataset.tam;
-    tamanoSel[id] = b.dataset.v;
-    document.querySelectorAll(`[data-tam="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
-    const it = MENU.find(m => m.id === id);
-    document.getElementById("p-"+id).textContent = "$" + precioUnit(it);
-    actualizar();
-  }));
-  document.querySelectorAll("[data-leche]").forEach(b => b.addEventListener("click", () => {
-    const id = b.dataset.leche;
-    lecheSel[id] = b.dataset.v;
-    document.querySelectorAll(`[data-leche="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
-  }));
-  document.querySelectorAll("[data-var]").forEach(b => b.addEventListener("click", () => {
-    const id = b.dataset.var;
-    varianteSel[id] = b.dataset.v;
-    document.querySelectorAll(`[data-var="${id}"]`).forEach(x => x.classList.toggle("sel", x.dataset.v === b.dataset.v));
+  document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => agregar(b.dataset.add)));
+  document.querySelectorAll(".cats button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".cats button").forEach(x => x.classList.toggle("sel", x === b));
+    document.querySelectorAll(".seccion").forEach(s => s.classList.toggle("activa", s.id === "sec-" + b.dataset.cat));
   }));
 }
-function total(){ return MENU.reduce((s,it) => s + (cantidades[it.id]||0)*precioUnit(it), 0); }
-function actualizar(){
-  document.getElementById("total").textContent = "$" + total();
-  document.getElementById("enviar").disabled = total() === 0;
+
+function desglose(it, cfg){
+  const det = [];
+  if (it.tamanos) det.push(cfg.tamano === "grande" ? "Grande 16oz" : "Mediano 12oz");
+  if (it.leche) det.push("leche " + cfg.leche.toLowerCase());
+  if (it.azucar) det.push(cfg.azucar.toLowerCase());
+  if (it.variantes) det.push(cfg.variante);
+  if (cfg.extra) det.push(cfg.extra);
+  return det;
 }
+
+function agregar(id){
+  const it = MENU.find(m => m.id === id);
+  const cfg = { ...estado[id], extra: document.getElementById("x-"+id).value.trim() };
+  const unit = precioUnit(it, cfg);
+  carrito.push({ nombre: it.nombre, qty: cfg.qty, unit, det: desglose(it, cfg) });
+  pintarCarrito();
+  const t = document.getElementById("toast");
+  t.classList.add("ver");
+  setTimeout(() => t.classList.remove("ver"), 1400);
+}
+
+function pintarCarrito(){
+  const box = document.getElementById("lineas");
+  if (!carrito.length){
+    box.innerHTML = `<p class="vacio">Tu carrito está vacío. Elige una categoría, arma tu bebida y toca «Agregar al carrito».</p>`;
+  } else {
+    box.innerHTML = carrito.map((l, i) => `<div class="linea">
+      <div class="l1"><span>${l.qty} × ${l.nombre}</span><span>$${l.qty * l.unit}</span></div>
+      ${l.det.length ? `<div class="l2">${l.det.join(" · ")}</div>` : ""}
+      <button data-del="${i}">Quitar</button>
+    </div>`).join("");
+    box.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+      carrito.splice(parseInt(b.dataset.del), 1);
+      pintarCarrito();
+    }));
+  }
+  const tot = carrito.reduce((s, l) => s + l.qty * l.unit, 0);
+  document.getElementById("total").textContent = "$" + tot;
+  document.getElementById("enviar").disabled = tot === 0;
+}
+
 let metodoPago = "transferencia";
 function elegirMetodo(m){
   metodoPago = m;
@@ -184,26 +230,20 @@ function elegirMetodo(m){
 }
 document.getElementById("m-transf").addEventListener("click", () => elegirMetodo("transferencia"));
 document.getElementById("m-efect").addEventListener("click", () => elegirMetodo("efectivo"));
+
 document.getElementById("enviar").addEventListener("click", () => {
   const nombre = document.getElementById("nombre").value.trim();
   const hora = document.getElementById("hora").value;
   const notas = document.getElementById("notas").value.trim();
-  const azucar = document.getElementById("azucar").value;
   if (!nombre){ alert("Escribe tu nombre, por favor."); return; }
   if (!hora){ alert("Elige la hora en que pasas por tu pedido."); return; }
   let msg = "Hola Pausa Bendita ☕ quiero pedir para recoger:\n";
-  for (const it of MENU){
-    const q = cantidades[it.id]||0;
-    if (q>0){
-      const det = [];
-      if (it.tamanos) det.push(tamanoSel[it.id] === "grande" ? "Grande 16oz" : "Mediano 12oz");
-      if (it.leche) det.push("leche " + lecheSel[it.id].toLowerCase());
-      if (it.variantes) det.push(varianteSel[it.id]);
-      msg += `\n• ${q} × ${it.nombre}${det.length ? " (" + det.join(", ") + ")" : ""} — $${q*precioUnit(it)}`;
-    }
+  for (const l of carrito){
+    msg += `\n• ${l.qty} × ${l.nombre} — $${l.qty * l.unit}`;
+    if (l.det.length) msg += `\n   ${l.det.join(" · ")}`;
   }
-  msg += `\n\nEndulzante: ${azucar}`;
-  msg += `\nTotal: $${total()}`;
+  const tot = carrito.reduce((s, l) => s + l.qty * l.unit, 0);
+  msg += `\n\nTotal: $${tot}`;
   msg += `\nNombre: ${nombre}`;
   msg += `\nPaso por él a las: ${hora}`;
   if (notas) msg += `\nNotas: ${notas}`;
@@ -211,7 +251,8 @@ document.getElementById("enviar").addEventListener("click", () => {
   else msg += `\n\nPago en efectivo al recoger. ¡Gracias!`;
   window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
 });
-render(); actualizar();
+
+render(); pintarCarrito();
 </script>
 </body>
 </html>
