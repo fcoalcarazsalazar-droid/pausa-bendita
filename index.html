@@ -66,6 +66,7 @@
   .item.agotado{ opacity:.55; }
   .badge-agotado{ display:none; background:#b03a2e; color:#fff; font-size:.72rem; font-weight:800; padding:2px 8px; border-radius:999px; margin-left:8px; vertical-align:middle; letter-spacing:.03em; }
   .item.agotado .agregar{ background:#a9a29a; cursor:not-allowed; }
+  .ops button.sin-stock{ opacity:.45; text-decoration:line-through; cursor:not-allowed; }
 </style>
 </head>
 <body>
@@ -301,6 +302,29 @@ const STOCK_URL = "https://pausa-bendita-stock.novapcgdl.workers.dev/estado";
 fetch(STOCK_URL).then(r => r.ok ? r.json() : null).then(data => {
   if (!data || !Array.isArray(data.agotados)) return;
   for (const id of data.agotados){
+    if (id.includes(":")){
+      // Agotado a nivel sabor: «dona:Maple», «muffin:Chocolate con chispas», etc.
+      const corte = id.indexOf(":");
+      const pid = id.slice(0, corte), sabor = id.slice(corte + 1);
+      const card = document.getElementById("item-" + pid);
+      if (!card) continue;
+      const btn = card.querySelector(`[data-g="variante"][data-v="${sabor}"]`);
+      if (!btn) continue;
+      btn.disabled = true;
+      btn.classList.add("sin-stock");
+      btn.classList.remove("sel");
+      if (estado[pid] && estado[pid].variante === sabor){
+        const libre = card.querySelector(`[data-g="variante"]:not([disabled])`);
+        if (libre) libre.click();
+        else {
+          estado[pid].variante = null;
+          const ag = card.querySelector(".agregar");
+          if (ag) ag.disabled = true;
+          card.querySelectorAll(".qty button").forEach(b => { b.disabled = true; });
+        }
+      }
+      continue;
+    }
     const card = document.getElementById("item-" + id);
     if (!card) continue;
     card.classList.add("agotado");
