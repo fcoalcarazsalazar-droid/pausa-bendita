@@ -41,6 +41,7 @@
   .item input.extra-txt{ margin-top:8px; padding:9px; font-size:.92rem; }
   #carrito-box{ background:#fff; border:2px solid var(--cafe); border-radius:16px; padding:14px; margin-top:20px; box-shadow:0 4px 16px rgba(75,46,43,.12); }
   .didi-btn{ display:block; text-align:center; background:#f85606; color:#fff; font-weight:800; font-size:1rem; padding:13px; border-radius:12px; text-decoration:none; margin:12px 0 4px; box-shadow:0 3px 10px rgba(248,86,6,.35); }
+  .cerrado-banner{ display:none; background:#fdecea; border:1px solid #e6b0aa; color:#922b21; border-radius:12px; padding:12px 14px; font-size:.95rem; font-weight:700; margin:12px 0 0; }
   .recoge{ background:#fff; border:1px solid #e5d9c8; border-radius:16px; padding:14px; margin-top:16px; box-shadow:0 2px 8px rgba(75,46,43,.07); }
   .recoge h2{ color:var(--cafe); font-size:1.05rem; margin-bottom:8px; }
   .recoge img{ width:100%; border-radius:12px; display:block; }
@@ -83,7 +84,9 @@
 
 <div class="aviso">📍 Recoges en Parque Agua Azul 1465-int 1, Parques de Tesistán. Arma cada bebida a tu gusto y agrégala al carrito: así cada una llega con su desglose y no hay confusiones.</div>
 
-<a class="didi-btn" href="https://oia.didiglobal.com/dlp/csn3MjE" target="_blank" rel="noopener">🛵 ¿Prefieres a domicilio? Pide por DiDi Food</a>
+<div class="cerrado-banner" id="cerrado-banner">🔴 Cerrado por ahora. Horario: lun a vie 8:00–19:00 · domingo 15:00–20:00. Puedes ver el menú; los pedidos se activan en horario o cuando abramos en horario especial.</div>
+
+<a class="didi-btn" href="https://order.top/store/pausa_bendita/dJN27T" target="_blank" rel="noopener">🛵 ¿Prefieres a domicilio? Pide por DiDi Food</a>
 
 <div class="cats">
   <button data-cat="menu" class="sel">☕ Calientes</button>
@@ -243,7 +246,9 @@ function desglose(it, cfg){
   return det;
 }
 
+let TIENDA_CERRADA = false;
 function agregar(id){
+  if (TIENDA_CERRADA) return;
   const it = MENU.find(m => m.id === id);
   const cfg = { ...estado[id], escencias: [...(estado[id].escencias || [])], extra: document.getElementById("x-"+id).value.trim() };
   const unit = precioUnit(it, cfg);
@@ -271,9 +276,9 @@ function pintarCarrito(){
   }
   const tot = carrito.reduce((s, l) => s + l.qty * l.unit, 0);
   document.getElementById("total").textContent = "$" + tot;
-  document.getElementById("enviar").disabled = tot === 0;
+  document.getElementById("enviar").disabled = tot === 0 || TIENDA_CERRADA;
   const n = carrito.reduce((s, l) => s + l.qty, 0);
-  document.getElementById("barra").classList.toggle("ver", tot > 0);
+  document.getElementById("barra").classList.toggle("ver", tot > 0 && !TIENDA_CERRADA);
   document.getElementById("barra-txt").textContent = carrito.map(l => l.qty + "× " + l.nombre.replace(" caliente", "").replace(" frío grande", "")).join(", ") + " · $" + tot;
 }
 
@@ -313,11 +318,47 @@ document.getElementById("barra-btn").addEventListener("click", () => document.ge
 
 render(); pintarCarrito();
 
+/* ---------- Abierto/cerrado: horario + control manual de la tienda ---------- */
+function partesMX(){
+  const p = {};
+  for (const part of new Intl.DateTimeFormat("en-US", { timeZone:"America/Mexico_City", weekday:"short", hour:"2-digit", minute:"2-digit", hour12:false }).formatToParts(new Date()))
+    p[part.type] = part.value;
+  return p;
+}
+function hoyStr(){
+  return new Intl.DateTimeFormat("en-CA", { timeZone:"America/Mexico_City", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+}
+function horarioAbierto(){
+  const p = partesMX();
+  const mins = (parseInt(p.hour,10) % 24) * 60 + parseInt(p.minute,10);
+  if (p.weekday === "Sat") return false;
+  if (p.weekday === "Sun") return mins >= 900 && mins < 1200;
+  return mins >= 480 && mins < 1140;
+}
+function aplicarCierre(cerrada){
+  TIENDA_CERRADA = cerrada;
+  document.getElementById("cerrado-banner").style.display = cerrada ? "block" : "none";
+  if (cerrada){
+    document.querySelectorAll(".agregar").forEach(b => { b.disabled = true; b.textContent = "Cerrado por ahora"; });
+  } else {
+    document.querySelectorAll(".agregar").forEach(b => { b.disabled = false; b.textContent = "Agregar al carrito"; });
+  }
+  pintarCarrito();
+}
+aplicarCierre(!horarioAbierto());
+
 // Disponibilidad en vivo desde el panel de control (agotados).
 // Si la consulta falla, todo se muestra disponible (fail-open).
 const STOCK_URL = "https://pausa-bendita-stock.novapcgdl.workers.dev/estado";
 fetch(STOCK_URL).then(r => r.ok ? r.json() : null).then(data => {
-  if (!data || !Array.isArray(data.agotados)) return;
+  if (!data) return;
+  // Estado manual de la tienda (solo aplica el día en que se fijó).
+  if (data.tienda && data.tienda.fecha === hoyStr()){
+    if (data.tienda.modo === "abierta") aplicarCierre(false);
+    else if (data.tienda.modo === "cerrada") aplicarCierre(true);
+    else aplicarCierre(!horarioAbierto());
+  }
+  if (!Array.isArray(data.agotados)) return;
   for (const id of data.agotados){
     if (id.startsWith("escencia:") || id.startsWith("extra:")){
       // Extras apagados desde el control: escencia suelta, leche de almendra o tamaño grande.
