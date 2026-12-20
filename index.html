@@ -88,7 +88,7 @@
 
 <div class="aviso">📍 Recoges en Parque Agua Azul 1465-int 1, Parques de Tesistán. Arma cada bebida a tu gusto y agrégala al carrito: así cada una llega con su desglose y no hay confusiones.</div>
 
-<div class="cerrado-banner" id="cerrado-banner">🔴 Cerrado por ahora. Horario: lun a vie 8:00–19:00 · domingo 15:00–20:00. Puedes ver el menú; los pedidos se activan en horario o cuando abramos en horario especial.</div>
+<div class="cerrado-banner" id="cerrado-banner">🔴 Cerrado por ahora. Horario: lun a vie 8:00–19:00 · sábado y domingo cerrado. Puedes ver el menú; los pedidos se activan en horario o cuando abramos en horario especial.</div>
 
 <a class="didi-btn" href="https://web.didiglobal.com/mx/food/guadalajara-jal/pausa-bendita/5764615695451816281/" target="_blank" rel="noopener">🛵 ¿Prefieres a domicilio? Pide por DiDi Food</a>
 
@@ -337,8 +337,7 @@ function hoyStr(){
 function horarioAbierto(){
   const p = partesMX();
   const mins = (parseInt(p.hour,10) % 24) * 60 + parseInt(p.minute,10);
-  if (p.weekday === "Sat") return false;
-  if (p.weekday === "Sun") return mins >= 900 && mins < 1200;
+  if (p.weekday === "Sat" || p.weekday === "Sun") return false;
   return mins >= 480 && mins < 1140;
 }
 function aplicarCierre(cerrada){

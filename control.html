@@ -73,7 +73,7 @@
       <button type="button" data-modo="abierta">🟢 Abrir ahora</button>
       <button type="button" data-modo="cerrada">🔴 Cerrar ahora</button>
     </div>
-    <p class="nota">Horario normal: lun a vie 8:00–19:00 · domingo 15:00–20:00 · sábado cerrado. «Abrir ahora» y «Cerrar ahora» aplican solo por hoy; mañana vuelve solo a Automático.</p>
+    <p class="nota">Horario normal: lun a vie 8:00–19:00 · sábado y domingo cerrado. «Abrir ahora» y «Cerrar ahora» aplican solo por hoy; mañana vuelve solo a Automático.</p>
   </div>
   <div id="grupos"></div>
   <button class="btn chico" id="salir">Cambiar clave guardada</button>
@@ -195,8 +195,7 @@ function hoyStr(){
 function horarioAbierto(){
   const p = partesMX();
   const mins = (parseInt(p.hour,10) % 24) * 60 + parseInt(p.minute,10);
-  if (p.weekday === "Sat") return false;
-  if (p.weekday === "Sun") return mins >= 900 && mins < 1200;   // 15:00–20:00
+  if (p.weekday === "Sat" || p.weekday === "Sun") return false;   // sáb y dom cerrado
   return mins >= 480 && mins < 1140;                            // lun–vie 8:00–19:00
 }
 function tiendaEfectiva(tienda){
