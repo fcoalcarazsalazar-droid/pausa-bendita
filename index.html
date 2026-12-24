@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pausa Bendita — Pide y recoge</title>
+<script src="https://sdk.mercadopago.com/js/v2"></script>
 <style>
   :root{ --cafe:#4b2e2b; --crema:#f7f0e6; --acento:#b5772f; --verde:#25d366; }
   *{ box-sizing:border-box; margin:0; padding:0; }
@@ -120,6 +121,7 @@
   <div class="metodos">
     <button type="button" id="m-transf" class="sel">💳 Transferencia (antes)</button>
     <button type="button" id="m-efect">💵 Efectivo al recoger</button>
+    <button type="button" id="m-mp">🟦 Mercado Pago (tarjeta)</button>
   </div>
 
   <div class="pago" id="pago-transf"><strong>💳 Transfiere a Mercado Pago:</strong>
@@ -127,6 +129,13 @@ CLABE: 722969010532297020
 A nombre de: Francisco Alcaraz Salazar
 Manda tu comprobante por el mismo WhatsApp y tu pedido queda apartado.</div>
   <div class="pago" id="pago-efect" style="display:none">💵 Pagas en efectivo al recoger tu pedido. ¡Así de fácil!</div>
+  <div class="pago" id="pago-mp" style="display:none">🟦 Pagas con tarjeta en Mercado Pago y al aprobarse te regresamos aquí para mandar tu pedido por WhatsApp ya marcado como pagado.</div>
+  <div class="pago" id="pago-tarjeta" style="display:none">💳 <strong>¿Prefieres pagar aquí mismo, sin salir de la página?</strong>
+    <button type="button" class="btn" id="btn-tarjeta-aqui" style="margin-top:8px; background:var(--acento); font-size:1rem; padding:12px">Pagar aquí con tarjeta</button>
+    <div id="cardPaymentBrick_container" style="margin-top:10px"></div>
+    <div id="tarjeta-error" style="display:none; color:#922b21; font-weight:700; margin-top:8px"></div>
+  </div>
+  <div class="pago" id="pago-ok" style="display:none"></div>
 
   <button class="btn" id="enviar" disabled>Enviar pedido por WhatsApp</button>
 </div>
@@ -258,7 +267,7 @@ function agregar(id){
   const it = MENU.find(m => m.id === id);
   const cfg = { ...estado[id], escencias: [...(estado[id].escencias || [])], extra: document.getElementById("x-"+id).value.trim() };
   const unit = precioUnit(it, cfg);
-  carrito.push({ nombre: it.nombre, qty: cfg.qty, unit, det: desglose(it, cfg) });
+  carrito.push({ id, nombre: it.nombre, qty: cfg.qty, unit, det: desglose(it, cfg), cfg: { tamano: cfg.tamano, leche: cfg.leche, escencias: cfg.escencias } });
   pintarCarrito();
   const t = document.getElementById("toast");
   t.classList.add("ver");
@@ -293,31 +302,161 @@ function elegirMetodo(m){
   metodoPago = m;
   document.getElementById("pago-transf").style.display = m === "transferencia" ? "block" : "none";
   document.getElementById("pago-efect").style.display = m === "efectivo" ? "block" : "none";
+  document.getElementById("pago-mp").style.display = m === "mercadopago" ? "block" : "none";
+  document.getElementById("pago-tarjeta").style.display = m === "mercadopago" ? "block" : "none";
   document.getElementById("m-transf").classList.toggle("sel", m === "transferencia");
   document.getElementById("m-efect").classList.toggle("sel", m === "efectivo");
+  document.getElementById("m-mp").classList.toggle("sel", m === "mercadopago");
+  document.getElementById("enviar").textContent = m === "mercadopago" ? "Pagar con Mercado Pago" : "Enviar pedido por WhatsApp";
 }
 document.getElementById("m-transf").addEventListener("click", () => elegirMetodo("transferencia"));
 document.getElementById("m-efect").addEventListener("click", () => elegirMetodo("efectivo"));
+document.getElementById("m-mp").addEventListener("click", () => elegirMetodo("mercadopago"));
 
-document.getElementById("enviar").addEventListener("click", () => {
-  const nombre = document.getElementById("nombre").value.trim();
-  const hora = document.getElementById("hora").value;
-  const notas = document.getElementById("notas").value.trim();
-  if (!nombre){ alert("Escribe tu nombre, por favor."); return; }
-  if (!hora){ alert("Elige la hora en que pasas por tu pedido."); return; }
+const CHECKOUT = "https://pausa-bendita-checkout.novapcgdl.workers.dev"; // worker por desplegar
+function mensajePedido(nombre, hora, notas, pagoTxt){
   let msg = "Hola Pausa Bendita ☕ quiero pedir para recoger:\n";
   for (const l of carrito){
     msg += `\n• ${l.qty} × ${l.nombre} — $${l.qty * l.unit}`;
     if (l.det.length) msg += `\n   ${l.det.join(" · ")}`;
   }
   const tot = carrito.reduce((s, l) => s + l.qty * l.unit, 0);
-  msg += `\n\nTotal: $${tot}`;
-  msg += `\nNombre: ${nombre}`;
-  msg += `\nPaso por él a las: ${hora}`;
+  msg += `\n\nTotal: $${tot}\nNombre: ${nombre}\nPaso por él a las: ${hora}`;
   if (notas) msg += `\nNotas: ${notas}`;
-  if (metodoPago === "transferencia") msg += `\n\nPago por transferencia a Mercado Pago; te mando el comprobante por aquí. ¡Gracias!`;
-  else msg += `\n\nPago en efectivo al recoger. ¡Gracias!`;
-  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+  msg += "\n\n" + pagoTxt;
+  return msg;
+}
+document.getElementById("enviar").addEventListener("click", async () => {
+  const nombre = document.getElementById("nombre").value.trim();
+  const hora = document.getElementById("hora").value;
+  const notas = document.getElementById("notas").value.trim();
+  if (!nombre){ alert("Escribe tu nombre, por favor."); return; }
+  if (!hora){ alert("Elige la hora en que pasas por tu pedido."); return; }
+  if (metodoPago === "mercadopago"){
+    const btn = document.getElementById("enviar");
+    btn.disabled = true; btn.textContent = "Abriendo Mercado Pago…";
+    try {
+      const r = await fetch(CHECKOUT + "/crear-pago", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre, hora, lineas: carrito.map(l => ({ id: l.id, qty: l.qty, tamano: l.cfg.tamano, leche: l.cfg.leche, escencias: l.cfg.escencias })) }) });
+      const data = await r.json();
+      if (!r.ok || !data.init_point) throw new Error(data.error || "error");
+      // Guardamos el pedido: al volver de Mercado Pago se manda por WhatsApp
+      localStorage.setItem("pb_pedido_mp", JSON.stringify({ folio: data.folio, msg: mensajePedido(nombre, hora, notas, `✅ PAGADO con Mercado Pago · Folio ${data.folio}. ¡Gracias!`) }));
+      location.href = data.init_point;
+    } catch(e){
+      alert("No se pudo abrir Mercado Pago. Puedes pagar por transferencia o en efectivo.");
+      btn.disabled = false; btn.textContent = "Pagar con Mercado Pago";
+    }
+    return;
+  }
+  const pagoTxt = metodoPago === "transferencia"
+    ? "Pago por transferencia a Mercado Pago; te mando el comprobante por aquí. ¡Gracias!"
+    : "Pago en efectivo al recoger. ¡Gracias!";
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensajePedido(nombre, hora, notas, pagoTxt)), "_blank");
+});
+
+/* Flujo compartido de pago aprobado (lo usan el regreso de Checkout Pro y
+   el pago con tarjeta en la página): un toque manda el pedido pagado por
+   WhatsApp (el navegador no deja abrir WhatsApp solo tras una redirección) */
+function mostrarPedidoPagado(folio, msg){
+  const box = document.getElementById("pago-ok");
+  box.style.display = "block";
+  box.innerHTML = `✅ <strong>¡Pago aprobado! Folio ${folio}.</strong><br>Falta un toque para que nos llegue tu pedido:
+    <br><button class="btn" id="mandar-wa" style="margin-top:8px">Mandar mi pedido por WhatsApp</button>`;
+  document.getElementById("mandar-wa").addEventListener("click", () => {
+    window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+    localStorage.removeItem("pb_pedido_mp");
+  });
+  box.scrollIntoView({ behavior: "smooth" });
+}
+
+/* Regreso de Mercado Pago (Checkout Pro) */
+(function regresoMP(){
+  const q = new URLSearchParams(location.search);
+  const estado = q.get("pago"), folio = q.get("folio");
+  if (!estado) return;
+  const box = document.getElementById("pago-ok");
+  const guardado = JSON.parse(localStorage.getItem("pb_pedido_mp") || "null");
+  box.style.display = "block";
+  if (estado === "ok" && guardado && guardado.folio === folio){
+    mostrarPedidoPagado(folio, guardado.msg);
+  } else if (estado === "pendiente"){
+    box.textContent = "⏳ Tu pago quedó pendiente de acreditación. En cuanto se apruebe, mándanos tu pedido por WhatsApp con el folio " + folio + ".";
+  } else {
+    box.textContent = "⚠️ El pago no se completó. Tu pedido no se mandó; puedes intentarlo de nuevo o pagar por transferencia / efectivo.";
+  }
+})();
+
+/* ---------- Pago con tarjeta dentro de la página (Card Payment Brick) ----------
+   El Brick de Mercado Pago captura la tarjeta y genera un token; los datos
+   de la tarjeta NUNCA pasan por esta página ni por el worker. El worker
+   recalcula el total desde el menú, así que el monto del Brick es solo
+   informativo. El Brick se monta con el total del carrito en ese momento:
+   si el cliente cambia su pedido, debe volver a tocar el botón. */
+// REEMPLAZAR: public key de Mercado Pago. Es PÚBLICA (va en la página);
+// el access token NUNCA va aquí: vive como secreto en el worker.
+const MP_PUBLIC_KEY = "APP_USR-02258852-f422-48b6-b9e7-7ffa8b5dcc8c";
+let brickTarjeta = null;
+document.getElementById("btn-tarjeta-aqui").addEventListener("click", async () => {
+  const nombre = document.getElementById("nombre").value.trim();
+  const hora = document.getElementById("hora").value;
+  if (!nombre){ alert("Escribe tu nombre, por favor."); return; }
+  if (!hora){ alert("Elige la hora en que pasas por tu pedido."); return; }
+  const tot = carrito.reduce((s, l) => s + l.qty * l.unit, 0);
+  if (!tot){ alert("Tu carrito está vacío."); return; }
+  if (MP_PUBLIC_KEY.startsWith("REEMPLAZAR")){ alert("El pago con tarjeta en la página aún no está configurado. Puedes usar el botón «Pagar con Mercado Pago»."); return; }
+  const btn = document.getElementById("btn-tarjeta-aqui");
+  btn.disabled = true; btn.textContent = "Cargando formulario seguro…";
+  try {
+    const mp = new MercadoPago(MP_PUBLIC_KEY, { locale: "es-MX" });
+    brickTarjeta = await mp.bricks().create("cardPayment", "cardPaymentBrick_container", {
+      initialization: { amount: tot },
+      customization: { paymentMethods: { maxInstallments: 12 } },
+      callbacks: {
+        onReady: () => { btn.style.display = "none"; },
+        onError: (error) => { console.error("Card Payment Brick:", error); },
+        onSubmit: (formData) => new Promise((resolve, reject) => {
+          const notas = document.getElementById("notas").value.trim();
+          fetch(CHECKOUT + "/pagar-tarjeta", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              nombre, hora,
+              lineas: carrito.map(l => ({ id: l.id, qty: l.qty, tamano: l.cfg.tamano, leche: l.cfg.leche, escencias: l.cfg.escencias })),
+              token: formData.token,
+              payment_method_id: formData.payment_method_id,
+              installments: formData.installments,
+              payer: { email: formData.payer && formData.payer.email, identification: formData.payer && formData.payer.identification },
+            }) })
+          .then(async (r) => {
+            const data = await r.json().catch(() => ({}));
+            if (r.ok && data.estado === "pagado"){
+              mostrarPedidoPagado(data.folio, mensajePedido(nombre, hora, notas, `✅ PAGADO con Mercado Pago · Folio ${data.folio}. ¡Gracias!`));
+              resolve();
+            } else if (r.ok && data.estado === "esperando_pago"){
+              const box = document.getElementById("pago-ok");
+              box.style.display = "block";
+              box.textContent = "⏳ Tu pago quedó pendiente de acreditación. En cuanto se apruebe, mándanos tu pedido por WhatsApp con el folio " + data.folio + ".";
+              box.scrollIntoView({ behavior: "smooth" });
+              resolve();
+            } else {
+              const err = document.getElementById("tarjeta-error");
+              err.style.display = "block";
+              err.textContent = "⚠️ " + (data.error || "Tu pago no se pudo procesar.") + " Puedes intentar con el botón «Pagar con Mercado Pago» o pagar por transferencia.";
+              reject();
+            }
+          })
+          .catch(() => {
+            const err = document.getElementById("tarjeta-error");
+            err.style.display = "block";
+            err.textContent = "⚠️ No se pudo procesar el pago. Puedes intentar con el botón «Pagar con Mercado Pago» o pagar por transferencia.";
+            reject();
+          });
+        }),
+      },
+    });
+  } catch(e){
+    btn.disabled = false; btn.textContent = "Pagar aquí con tarjeta";
+    alert("No se pudo cargar el formulario de tarjeta. Puedes usar el botón «Pagar con Mercado Pago».");
+  }
 });
 
 document.getElementById("barra-btn").addEventListener("click", () => document.getElementById("carrito-box").scrollIntoView({ behavior:"smooth" }));
