@@ -112,7 +112,8 @@
   <input id="nombre" type="text" placeholder="Ej. Goret" autocomplete="name">
 
   <label for="hora">¿A qué hora pasas por tu pedido?</label>
-  <input id="hora" type="time" min="08:00" max="19:00">
+  <select id="hora"></select>
+  <p class="nota" style="margin:2px 0 8px;font-size:.85em;opacity:.75">Preparamos tu pedido al momento: la primera hora disponible es en 20 minutos, dentro del horario de la tienda (lun–vie 8:00–19:00).</p>
 
   <label for="notas">Algo más (opcional)</label>
   <textarea id="notas" rows="2" placeholder="Ej. lo recoge otra persona…"></textarea>
@@ -355,19 +356,66 @@ document.getElementById("enviar").addEventListener("click", async () => {
   window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensajePedido(nombre, hora, notas, pagoTxt)), "_blank");
 });
 
+/* Horarios de recogida: solo dentro del horario de la tienda (lun–vie
+   8:00–19:00), en bloques de 15 minutos, y la primera opción es 20 minutos
+   después de la hora actual (tiempo de preparación). Si hoy ya no hay
+   horarios, el select queda sin opciones válidas y el pedido no se puede
+   mandar. Se reconstruye cada minuto por si la página queda abierta. */
+function construirHorarios(){
+  const sel = document.getElementById("hora");
+  const previo = sel.value;
+  const ahora = new Date();
+  const dia = ahora.getDay(); // 0 domingo, 6 sábado
+  const opciones = [];
+  if (dia >= 1 && dia <= 5){
+    const minMin = 8 * 60, maxMin = 19 * 60;
+    const desde = Math.max(minMin, Math.ceil((ahora.getHours() * 60 + ahora.getMinutes() + 20) / 15) * 15);
+    for (let m = desde; m <= maxMin; m += 15){
+      const hh = String(Math.floor(m / 60)).padStart(2, "0"), mm = String(m % 60).padStart(2, "0");
+      opciones.push(hh + ":" + mm);
+    }
+  }
+  sel.innerHTML = "";
+  if (!opciones.length){
+    const o = document.createElement("option");
+    o.value = "";
+    o.textContent = "Hoy ya no hay horarios de recogida — abrimos lun–vie 8:00–19:00";
+    sel.appendChild(o);
+  } else {
+    for (const t of opciones){
+      const o = document.createElement("option");
+      o.value = t; o.textContent = t;
+      sel.appendChild(o);
+    }
+    if (opciones.includes(previo)) sel.value = previo;
+  }
+}
+construirHorarios();
+setInterval(construirHorarios, 60000);
+
 /* Flujo compartido de pago aprobado (lo usan el regreso de Checkout Pro y
-   el pago con tarjeta en la página): un toque manda el pedido pagado por
-   WhatsApp (el navegador no deja abrir WhatsApp solo tras una redirección) */
+   el pago con tarjeta en la página): la caja se pinta VERDE y la página
+   redirige SOLA a WhatsApp con el pedido listo para enviar; el botón queda
+   como respaldo por si el navegador bloquea la redirección automática. */
 function mostrarPedidoPagado(folio, msg){
   const box = document.getElementById("pago-ok");
+  const waUrl = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
   box.style.display = "block";
-  box.innerHTML = `✅ <strong>¡Pago aprobado! Folio ${folio}.</strong><br>Falta un toque para que nos llegue tu pedido:
-    <br><button class="btn" id="mandar-wa" style="margin-top:8px">Mandar mi pedido por WhatsApp</button>`;
+  box.style.background = "#e6f7ec";
+  box.style.border = "2px solid #1f9d55";
+  box.style.color = "#14532d";
+  box.innerHTML = `✅ <strong>¡Pago aprobado! Folio ${folio}.</strong><br>Te estamos mandando a WhatsApp para enviar tu pedido ya pagado…
+    <br><button class="btn" id="mandar-wa" style="margin-top:8px;background:#1f9d55;color:#fff">Mandar mi pedido por WhatsApp</button>`;
   document.getElementById("mandar-wa").addEventListener("click", () => {
-    window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+    window.open(waUrl, "_blank");
     localStorage.removeItem("pb_pedido_mp");
   });
   box.scrollIntoView({ behavior: "smooth" });
+  const clave = "pb_wa_auto_" + folio;
+  if (!sessionStorage.getItem(clave)){
+    sessionStorage.setItem(clave, "1");
+    setTimeout(() => { location.href = waUrl; }, 1800);
+  }
 }
 
 /* Regreso de Mercado Pago (Checkout Pro) */
